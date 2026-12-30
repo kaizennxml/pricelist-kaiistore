@@ -449,15 +449,15 @@
                 </div>
                 <div class="w-full h-44 rounded-2xl bg-milk/60 border-2 border-dashed border-strawberry flex items-center justify-center overflow-hidden p-2">
                   <img
-                    src="qris-kai.jpg"
+                    src="qris-kaii.jpg"
                     alt="QRIS Kaii Store"
                     class="w-full h-full object-contain rounded-xl"
                     onerror="this.style.display='none'; document.getElementById('qris-fallback').classList.remove('hidden');"
                   />
                   <div id="qris-fallback" class="hidden flex flex-col items-center justify-center text-center px-2">
                     <span class="text-3xl mb-1">📷</span>
-                    <p class="text-xs font-bold text-slate-600">File qris-kai.jpg belum ditemukan</p>
-                    <p class="text-[11px] font-semibold text-slate-400">Letakkan qris-kai.jpg satu folder dengan HTML ini</p>
+                    <p class="text-xs font-bold text-slate-600">File qris-kaii.jpg belum ditemukan</p>
+                    <p class="text-[11px] font-semibold text-slate-400">Letakkan qris-kaii.jpg satu folder dengan HTML ini</p>
                   </div>
                 </div>
                 <p id="pay-qris-name" class="text-xs font-bold text-slate-600 mt-2">A/N kaii store</p>
@@ -1832,71 +1832,88 @@
         state.auth = getAuth(app);
         state.db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(state.auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(state.auth);
+        let snapshotsStarted = false;
+
+        function startFirestoreListeners() {
+          if (snapshotsStarted) return;
+          snapshotsStarted = true;
+
+          // 1. Store Config Snapshot
+          onSnapshot(
+            configDocRef(),
+            async (snap) => {
+              if (!snap.exists()) {
+                if (!state.seededConfig) {
+                  state.seededConfig = true;
+                  await setDoc(configDocRef(), DEFAULT_CONFIG, { merge: true });
+                }
+                return;
+              }
+              state.config = { ...DEFAULT_CONFIG, ...snap.data() };
+              renderHeader();
+            },
+            (err) => console.error('Config snapshot error:', err)
+          );
+
+          // 2. Products Snapshot (sorted in JS memory)
+          onSnapshot(
+            productsColRef(),
+            async (snap) => {
+              if (snap.empty) {
+                if (!state.seededProducts) {
+                  state.seededProducts = true;
+                  for (const p of DEFAULT_PRODUCTS) {
+                    await setDoc(productDocRef(p.id), p);
+                  }
+                }
+                return;
+              }
+              const list = [];
+              snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+              list.sort((a, b) => (a.order || 999) - (b.order || 999));
+              state.products = list;
+              renderCatalog();
+              if (state.activeProductId) renderVariantsForActiveProduct();
+            },
+            (err) => console.error('Products snapshot error:', err)
+          );
+
+          // 3. Admins Snapshot
+          onSnapshot(
+            adminsColRef(),
+            (snap) => {
+              const list = [];
+              snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+              state.admins = list;
+              syncCurrentAdminRole();
+            },
+            (err) => console.error('Admins snapshot error:', err)
+          );
         }
 
-        state.user = state.auth.currentUser;
-        if (!state.user) return;
+        let initialFallbackDone = false;
 
-        onAuthStateChanged(state.auth, (u) => {
-          state.user = u;
-          syncCurrentAdminRole();
-        });
-
-        // 1. Store Config Snapshot
-        onSnapshot(
-          configDocRef(),
-          async (snap) => {
-            if (!snap.exists()) {
-              if (!state.seededConfig) {
-                state.seededConfig = true;
-                await setDoc(configDocRef(), DEFAULT_CONFIG, { merge: true });
-              }
-              return;
-            }
-            state.config = { ...DEFAULT_CONFIG, ...snap.data() };
-            renderHeader();
-          },
-          (err) => console.error('Config snapshot error:', err)
-        );
-
-        // 2. Products Snapshot (sorted in JS memory)
-        onSnapshot(
-          productsColRef(),
-          async (snap) => {
-            if (snap.empty) {
-              if (!state.seededProducts) {
-                state.seededProducts = true;
-                for (const p of DEFAULT_PRODUCTS) {
-                  await setDoc(productDocRef(p.id), p);
-                }
-              }
-              return;
-            }
-            const list = [];
-            snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
-            list.sort((a, b) => (a.order || 999) - (b.order || 999));
-            state.products = list;
-            renderCatalog();
-            if (state.activeProductId) renderVariantsForActiveProduct();
-          },
-          (err) => console.error('Products snapshot error:', err)
-        );
-
-        // 3. Admins Snapshot
-        onSnapshot(
-          adminsColRef(),
-          (snap) => {
-            const list = [];
-            snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
-            state.admins = list;
+        onAuthStateChanged(state.auth, async (u) => {
+          if (u) {
+            state.user = u;
             syncCurrentAdminRole();
-          },
-          (err) => console.error('Admins snapshot error:', err)
-        );
+            startFirestoreListeners();
+            return;
+          }
+
+          if (!initialFallbackDone) {
+            initialFallbackDone = true;
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(state.auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(state.auth);
+            }
+          } else {
+            state.user = null;
+            state.currentAdmin = null;
+            renderAdminUI();
+          }
+        });
       } catch (err) {
         console.error('Firebase init error:', err);
       }
