@@ -3,135 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kaii Store — Pricelist & Payment Hub</title>
+  <title>Kaii Store — Nino Nakano Theme</title>
   <style>
     :root {
-      --bg: #fff5f8;
-      --card: #ffffff;
-      --ink: #2b1d26;
-      --muted: #7a5c6d;
-      --pink: #ff6fa5;
-      --pink-dark: #e64d88;
-      --mint: #c9f2e3;
-      --lilac: #ece3ff;
-      --border: #f4d6e3;
+      --bg-1: #fff0f5;
+      --bg-2: #ffe3ec;
+      --bg-3: #ffd6e0;
+      --card: rgba(255, 255, 255, 0.88);
+      --ink: #3a1c28;
+      --muted: #7d4f63;
+      --accent: #f4729b;
+      --accent-dark: #db4e7d;
+      --soft: #ffe8f0;
+      --line: rgba(244, 114, 155, 0.28);
       --ok: #15803d;
-      --warn: #b45309;
       --err: #b91c1c;
+      --warn: #b45309;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, var(--lilac), transparent 45%),
-                  radial-gradient(circle at top left, var(--mint), transparent 40%),
-                  var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       color: var(--ink);
-      padding-bottom: 84px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 182, 206, 0.55), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(255, 214, 224, 0.7), transparent 45%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      padding-bottom: 56px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .hero {
-      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px 18px; box-shadow: 0 10px 30px rgba(255,111,165,.08);
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 14px; }
+    .banner {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--line);
+      border-radius: 26px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 34px rgba(219, 78, 125, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .brand { display: flex; gap: 12px; align-items: center; }
-    .avatar-wrap {
-      width: 60px; height: 60px; border-radius: 50%; overflow: hidden;
-      border: 3px solid var(--pink); background: var(--lilac);
-      display: grid; place-items: center; font-size: 28px; flex: 0 0 auto;
+    .profile { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
+      border: 3px solid var(--accent); background: var(--soft);
+      display: grid; place-items: center; font-size: 30px; flex: 0 0 auto;
+      box-shadow: 0 6px 18px rgba(244, 114, 155, 0.25);
     }
-    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
-    .quote { font-size: .8rem; color: var(--pink-dark); margin-top: 4px; cursor: pointer; }
-    .actions-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, input, select, textarea {
-      font: inherit; border-radius: 12px; border: 1px solid var(--border);
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.2px; }
+    .tag { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+    .quote { color: var(--accent-dark); font-size: 0.84rem; margin-top: 5px; cursor: pointer; font-weight: 600; }
+    .top-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, input, select, textarea { font: inherit; border-radius: 14px; }
     button {
-      cursor: pointer; background: var(--pink); color: #fff; border: none;
-      padding: 9px 14px; font-weight: 600; transition: .15s transform, .15s opacity;
+      cursor: pointer; border: none; padding: 9px 14px; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff; box-shadow: 0 6px 16px rgba(219, 78, 125, 0.24);
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
     button:hover { transform: translateY(-1px); }
-    button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
-    button.danger { background: #fee2e2; color: var(--err); border: 1px solid #fecaca; }
-    button.small { padding: 6px 10px; font-size: .84rem; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-    .tab.active { background: var(--ink); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    button.secondary {
+      background: #fff; color: var(--ink); border: 1.5px solid var(--line); box-shadow: none;
+    }
+    button.danger { background: #fee2e2; color: var(--err); border: 1px solid #fecaca; box-shadow: none; }
+    button.sm { padding: 6px 11px; font-size: 0.84rem; }
+
+    .sync-line { margin: 10px 4px 0; font-size: 0.83rem; color: var(--muted); }
+    .notice { margin: 10px 0; padding: 10px 14px; border-radius: 14px; font-size: 0.88rem; }
+    .notice.ok { background: #dcfce7; color: var(--ok); }
+    .notice.err { background: #fee2e2; color: var(--err); }
+    .notice.warn { background: #fef3c7; color: var(--warn); }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .nav button.active {
+      background: var(--ink); color: #fff; box-shadow: 0 6px 16px rgba(58, 28, 40, 0.22);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; box-shadow: 0 6px 20px rgba(43,29,38,.04);
+      background: var(--card); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--line); border-radius: 22px; padding: 16px;
+      box-shadow: 0 10px 26px rgba(219, 78, 125, 0.08);
     }
-    .pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: .76rem; background: var(--lilac); color: var(--ink); font-weight: 600;
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: var(--soft); color: var(--accent-dark); font-size: 0.76rem; font-weight: 700;
     }
-    .price { font-size: 1.05rem; font-weight: 700; color: var(--pink-dark); margin: 8px 0; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .row.between { justify-content: space-between; }
-    input, select, textarea { padding: 9px 11px; width: 100%; background: #fff; color: var(--ink); }
-    label { display: block; font-size: .84rem; color: var(--muted); margin: 8px 0 4px; }
-    .qris-img { width: 100%; max-width: 240px; border-radius: 14px; border: 1px solid var(--border); display: block; margin: 8px auto; }
-    .status-bar { font-size: .82rem; color: var(--muted); margin-top: 8px; }
-    .msg { padding: 10px 12px; border-radius: 12px; font-size: .88rem; margin: 10px 0; }
-    .msg.ok { background: #dcfce7; color: var(--ok); }
-    .msg.err { background: #fee2e2; color: var(--err); }
-    .msg.warn { background: #fef3c7; color: var(--warn); }
+    .price { font-size: 1.1rem; font-weight: 800; color: var(--accent-dark); margin: 8px 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { justify-content: space-between; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 9px 0 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; background: #fff; color: var(--ink); border: 1.5px solid var(--line);
+    }
+    .qris-box { text-align: center; }
+    .qris-box img {
+      width: 100%; max-width: 245px; border-radius: 16px;
+      border: 2px solid var(--line); margin: 8px auto; display: block; background: #fff;
+    }
     .hidden { display: none !important; }
-    .fab-cs {
-      position: fixed; right: 18px; bottom: 18px; z-index: 40;
-      border-radius: 999px; padding: 12px 16px; box-shadow: 0 12px 24px rgba(230,77,136,.32);
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    footer {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 240, 245, 0.92); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line); text-align: center;
+      padding: 10px 12px; font-size: 0.84rem; color: var(--muted);
     }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    footer { text-align: center; color: var(--muted); font-size: .84rem; margin-top: 28px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="hero">
-      <div class="brand">
-        <div class="avatar-wrap">
-          <img id="profileImg" src="kaii.jpg" alt="Kaii Store" onerror="this.style.display='none';document.getElementById('avatarFallback').style.display='block';" />
-          <span id="avatarFallback" style="display:none;">🍓</span>
+  <div class="container">
+    <header class="banner">
+      <div class="profile">
+        <div class="avatar">
+          <img id="avatarImg" src="kaii.jpg" alt="Kaii Store" onerror="this.style.display='none';document.getElementById('avatarEmoji').style.display='block';" />
+          <span id="avatarEmoji" style="display:none;">🎀</span>
         </div>
         <div>
-          <h1 id="storeTitle">Kaii Store</h1>
-          <div class="sub" id="storeSubtitle">APK Premium, Kebutuhan Game &amp; Payment Hub</div>
-          <div class="quote" id="quoteBox" title="Klik untuk ganti quote">Klik untuk quote pelanggan...</div>
+          <h1>Kaii Store</h1>
+          <div class="tag">Nino Nakano Theme • APK Premium &amp; Kebutuhan Game</div>
+          <div class="quote" id="quoteText" title="Klik untuk ganti quote">Klik untuk ganti quote pelanggan ✨</div>
         </div>
       </div>
-      <div class="actions-top">
-        <button class="ghost small" id="btnAudio">SFX: OFF</button>
-        <button class="ghost small" id="btnOpenAdmin">Admin Email</button>
+      <div class="top-controls">
+        <button class="secondary sm" id="btnSound">Audio: OFF</button>
+        <button class="secondary sm" id="btnAdminNav">Admin Email</button>
       </div>
     </header>
 
-    <div class="status-bar" id="syncStatus">Menghubungkan ke Cloud Firestore...</div>
-    <div id="globalNotice"></div>
+    <div class="sync-line" id="syncStatus">Menghubungkan ke Cloud Firestore (pricelist-kaii)...</div>
+    <div id="noticeArea"></div>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="catalog">Katalog</button>
-      <button class="tab ghost" data-tab="calc">Kalkulator</button>
-      <button class="tab ghost" data-tab="payment">Pembayaran</button>
-      <button class="tab ghost" data-tab="rules">Rules</button>
-      <button class="tab ghost" data-tab="reviews">Ulasan</button>
-      <button class="tab ghost hidden" data-tab="admin">Panel Admin</button>
+    <nav class="nav">
+      <button class="active" data-tab="catalog">Katalog</button>
+      <button class="secondary" data-tab="calc">Kalkulator</button>
+      <button class="secondary" data-tab="payment">Pembayaran</button>
+      <button class="secondary" data-tab="rules">Rules</button>
+      <button class="secondary" data-tab="reviews">Ulasan</button>
+      <button class="secondary hidden" data-tab="admin">Panel Admin</button>
     </nav>
 
     <!-- KATALOG -->
     <section id="tab-catalog">
-      <div class="row between" style="margin-bottom:10px;">
+      <div class="row between" style="margin-bottom:12px;">
         <div class="row">
-          <button class="small" data-cat="ALL">Semua</button>
-          <button class="small ghost" data-cat="APK">APK Premium</button>
-          <button class="small ghost" data-cat="GAME">Kebutuhan Game</button>
+          <button class="sm" data-cat="ALL">Semua</button>
+          <button class="secondary sm" data-cat="APK">APK Premium</button>
+          <button class="secondary sm" data-cat="GAME">Kebutuhan Game</button>
         </div>
-        <input id="searchInput" placeholder="Cari produk..." style="max-width:220px;" />
+        <input id="searchBox" placeholder="Cari produk..." style="max-width:220px;" />
       </div>
-      <div class="grid" id="catalogGrid"></div>
+      <div class="grid" id="catalogList"></div>
     </section>
 
     <!-- KALKULATOR -->
@@ -143,25 +170,25 @@
           <select id="calcProduct"></select>
           <label>Jumlah</label>
           <input id="calcQty" type="number" min="1" value="1" />
-          <label>Catatan / ID / Email</label>
-          <input id="calcNote" placeholder="Contoh: ID 12345678 (1122) / email" />
+          <label>ID / Server / Email</label>
+          <input id="calcNote" placeholder="Contoh: 12345678 (2211)" />
           <label>Metode Pembayaran</label>
           <select id="calcMethod">
             <option value="DANA">DANA (081316289415 a.n. batara rezza)</option>
-            <option value="QRIS">QRIS (qris-kai.jpg a.n. kaii store)</option>
+            <option value="QRIS">QRIS (a.n. kaii store)</option>
           </select>
           <div class="price" id="calcTotal">Total: Rp0</div>
           <div class="row">
-            <button id="btnCopyOrder">Salin Format Order</button>
-            <button class="ghost" id="btnWaOrder">Order via WA Owner</button>
+            <button id="btnCopyOrder">Salin Pesanan</button>
+            <button class="secondary" id="btnChatOwner">Chat Owner (WA)</button>
           </div>
         </div>
         <div class="card">
           <h3>Kalkulator Biasa</h3>
-          <input id="basicExpr" placeholder="Contoh: 25000*2+5000" />
-          <div style="margin-top:10px;" class="row">
-            <button id="btnCalcBasic">Hitung</button>
-            <span id="basicResult" class="price" style="margin:0;">= 0</span>
+          <input id="basicInput" placeholder="Contoh: 15000*3+5000" />
+          <div class="row" style="margin-top:10px;">
+            <button id="btnBasicEval">Hitung</button>
+            <strong id="basicOut" class="price" style="margin:0;">= 0</strong>
           </div>
         </div>
       </div>
@@ -171,17 +198,17 @@
     <section id="tab-payment" class="hidden">
       <div class="grid">
         <div class="card">
-          <span class="pill">E-Wallet</span>
+          <span class="badge">E-Wallet</span>
           <h3>DANA</h3>
-          <p>Nomor: <strong id="danaNum">081316289415</strong></p>
-          <p>Atas Nama: <strong id="danaName">batara rezza</strong></p>
-          <button class="small" id="btnCopyDana">Salin Nomor DANA</button>
+          <p>Nomor: <strong id="lblDanaNum">081316289415</strong></p>
+          <p>Atas Nama: <strong id="lblDanaName">batara rezza</strong></p>
+          <button class="sm" id="btnCopyDana">Salin Nomor DANA</button>
         </div>
-        <div class="card">
-          <span class="pill">Scan</span>
+        <div class="card qris-box">
+          <span class="badge">Scan QR</span>
           <h3>QRIS</h3>
-          <img id="qrisImg" src="qris-kai.jpg" alt="QRIS Kaii Store" class="qris-img" />
-          <p style="text-align:center;">Atas Nama: <strong id="qrisName">kaii store</strong></p>
+          <img id="qrisImg" src="qris-kai.jpg" alt="QRIS Kaii Store" />
+          <p>Atas Nama: <strong id="lblQrisName">kaii store</strong></p>
         </div>
       </div>
     </section>
@@ -189,11 +216,11 @@
     <!-- RULES -->
     <section id="tab-rules" class="hidden">
       <div class="card">
-        <h3>Aturan Singkat Kaii Store</h3>
-        <ul id="rulesList">
-          <li>Pembayaran hanya melalui DANA atau QRIS resmi di halaman ini.</li>
-          <li>Sertakan bukti transfer saat konfirmasi ke WhatsApp owner.</li>
-          <li>Pesanan diproses setelah pembayaran terverifikasi.</li>
+        <h3>Rules Singkat Kaii Store</h3>
+        <ul>
+          <li>Pembayaran hanya melalui DANA atau QRIS resmi yang tertera.</li>
+          <li>Kirim bukti transfer saat konfirmasi ke WhatsApp owner.</li>
+          <li>Cek kembali ID/data sebelum pembayaran dikirim.</li>
         </ul>
       </div>
     </section>
@@ -201,115 +228,112 @@
     <!-- ULASAN -->
     <section id="tab-reviews" class="hidden">
       <div class="card">
-        <h3>Ulasan Pelanggan</h3>
+        <h3>Ulasan Pelanggan (Bintang 1–5)</h3>
         <div class="row">
-          <input id="revName" placeholder="Nama" style="max-width:180px;" />
-          <select id="revRating" style="max-width:110px;">
+          <input id="revName" placeholder="Nama" style="max-width:170px;" />
+          <select id="revStars" style="max-width:110px;">
             <option value="5">5 ★</option>
             <option value="4">4 ★</option>
             <option value="3">3 ★</option>
             <option value="2">2 ★</option>
             <option value="1">1 ★</option>
           </select>
-          <input id="revText" placeholder="Tulis ulasan..." />
-          <button id="btnAddReview">Kirim</button>
+          <input id="revMsg" placeholder="Tulis ulasan..." />
+          <button id="btnSendRev">Kirim</button>
         </div>
-        <div id="reviewsList" style="margin-top:12px;"></div>
+        <div id="revList" style="margin-top:12px;"></div>
       </div>
     </section>
 
     <!-- PANEL ADMIN -->
     <section id="tab-admin" class="hidden">
-      <div id="adminAuthBox" class="card">
+      <div id="authCard" class="card">
         <h3>Login / Daftar Admin Email</h3>
-        <p class="sub">Akun email pertama yang terdaftar otomatis menjadi <strong>owner</strong>.</p>
-        <div id="authMsg"></div>
-        <label>Email Admin</label>
-        <input id="authEmail" type="email" placeholder="owner@gmail.com" />
+        <p class="tag">Akun email pertama yang mendaftar otomatis menjadi <strong>owner</strong>.</p>
+        <div id="authStatus"></div>
+        <label>Email</label>
+        <input id="emailInp" type="email" placeholder="owner@gmail.com" />
         <label>Password</label>
-        <input id="authPass" type="password" placeholder="Minimal 6 karakter" />
+        <input id="passInp" type="password" placeholder="Minimal 6 karakter" />
         <div class="row" style="margin-top:12px;">
-          <button id="btnSignIn">Masuk</button>
-          <button class="ghost" id="btnSignUp">Daftar Akun Baru</button>
+          <button id="btnLogin">Masuk</button>
+          <button class="secondary" id="btnRegister">Daftar Akun Baru</button>
         </div>
       </div>
 
-      <div id="adminDashboard" class="hidden">
+      <div id="dashCard" class="hidden">
         <div class="card" style="margin-bottom:14px;">
           <div class="row between">
             <div>
-              <strong>Login sebagai:</strong> <span id="currentAdminEmail">-</span>
-              <span class="pill" id="currentAdminRole">-</span>
+              <strong>Admin:</strong> <span id="activeEmail">-</span>
+              <span class="badge" id="activeRole">-</span>
             </div>
-            <button class="ghost small" id="btnSignOut">Keluar</button>
+            <button class="secondary sm" id="btnLogout">Keluar</button>
           </div>
         </div>
 
         <div class="grid">
           <div class="card">
             <h3>Tambah / Edit Produk</h3>
-            <input type="hidden" id="prodId" />
+            <input type="hidden" id="editProdId" />
             <label>Nama Produk</label>
-            <input id="prodName" placeholder="Contoh: CapCut Pro / MLBB 86 DM" />
+            <input id="pName" placeholder="Contoh: CapCut Pro 1 Bulan" />
             <label>Kategori</label>
-            <select id="prodCat">
+            <select id="pCat">
               <option value="APK">APK</option>
               <option value="GAME">GAME</option>
             </select>
             <label>Harga (Rp)</label>
-            <input id="prodPrice" type="number" min="0" value="15000" />
-            <label>Deskripsi</label>
-            <input id="prodDesc" placeholder="Durasi / catatan singkat" />
+            <input id="pPrice" type="number" min="0" value="15000" />
+            <label>Catatan</label>
+            <input id="pDesc" placeholder="Detail singkat" />
             <div class="row" style="margin-top:10px;">
               <button id="btnSaveProd">Simpan Produk</button>
-              <button class="ghost" id="btnResetProd">Reset</button>
+              <button class="secondary" id="btnClearProd">Reset</button>
             </div>
           </div>
 
           <div class="card">
-            <h3>Pengaturan Toko &amp; Pembayaran</h3>
+            <h3>Pengaturan Toko</h3>
             <label>Nomor DANA</label>
-            <input id="cfgDanaNum" value="081316289415" />
+            <input id="cDanaNum" value="081316289415" />
             <label>A/N DANA</label>
-            <input id="cfgDanaName" value="batara rezza" />
+            <input id="cDanaName" value="batara rezza" />
             <label>A/N QRIS</label>
-            <input id="cfgQrisName" value="kaii store" />
+            <input id="cQrisName" value="kaii store" />
             <label>WA Owner (62...)</label>
-            <input id="cfgWa" value="6289507835007" />
+            <input id="cWa" value="6289507835007" />
             <button style="margin-top:10px;" id="btnSaveCfg">Simpan Pengaturan</button>
           </div>
         </div>
 
         <div class="card" style="margin-top:14px;">
           <h3>Kelola Daftar Admin (Tanpa Ubah Kode)</h3>
-          <p class="sub">Hanya <strong>owner</strong> yang bisa menambah, mengubah role, atau menghapus admin.</p>
           <div class="row">
-            <input id="newAdminEmail" type="email" placeholder="email-admin-baru@gmail.com" style="max-width:280px;" />
-            <select id="newAdminRole" style="max-width:140px;">
+            <input id="admEmail" type="email" placeholder="admin-baru@gmail.com" style="max-width:260px;" />
+            <select id="admRole" style="max-width:130px;">
               <option value="admin">admin</option>
               <option value="owner">owner</option>
             </select>
-            <button id="btnAddAdmin">Simpan Admin</button>
+            <button id="btnAddAdm">Simpan Admin</button>
           </div>
           <div style="overflow-x:auto; margin-top:10px;">
             <table>
               <thead><tr><th>Email</th><th>Role</th><th>Aksi</th></tr></thead>
-              <tbody id="adminTableBody"></tbody>
+              <tbody id="admRows"></tbody>
             </table>
           </div>
         </div>
 
         <div class="card" style="margin-top:14px;">
-          <h3>Log Aktivitas Cloud</h3>
-          <div id="logsBox" class="sub">Belum ada log.</div>
+          <h3>Log Sinkronisasi</h3>
+          <div id="logRows" class="tag">Belum ada log.</div>
         </div>
       </div>
     </section>
-
-    <footer>© 2026 Kaii Store • Realtime Cloud Sync</footer>
   </div>
 
-  <button class="fab-cs" id="btnFabCs">CS Owner</button>
+  <footer>© 2026 Kaii Store • Nino Nakano Theme</footer>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -336,337 +360,277 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const DEFAULT_PRODUCTS = [
-      { id: "capcut-pro", name: "CapCut Pro 1 Bulan", cat: "APK", price: 18000, desc: "Akun sharing / private sesuai stok" },
-      { id: "alight-motion", name: "Alight Motion 1 Tahun", cat: "APK", price: 15000, desc: "Fitur export penuh" },
-      { id: "mlbb-86", name: "MLBB 86 Diamonds", cat: "GAME", price: 22000, desc: "Proses cepat via ID & Server" },
-      { id: "genshin-welkin", name: "Genshin Welkin Moon", cat: "GAME", price: 72000, desc: "Via UID" }
-    ];
+    // Fallback otomatis QRIS: qris-kai.jpg -> qris-kaii.png
+    const qrisImg = document.getElementById("qrisImg");
+    qrisImg.addEventListener("error", () => {
+      if (!qrisImg.dataset.triedFallback) {
+        qrisImg.dataset.triedFallback = "1";
+        qrisImg.src = "qris-kaii.png";
+      }
+    });
 
-    let state = {
-      products: [...DEFAULT_PRODUCTS],
-      config: { danaNum: "081316289415", danaName: "batara rezza", qrisName: "kaii store", wa: "6289507835007" },
-      admins: {},
-      user: null,
-      filterCat: "ALL",
-      search: ""
+    // Audio SFX sound.mp3 (pause saat off & berhenti saat keluar halaman)
+    const bgAudio = new Audio("sound.mp3");
+    bgAudio.loop = true;
+    let audioOn = false;
+    btnSound.onclick = async () => {
+      audioOn = !audioOn;
+      if (audioOn) {
+        btnSound.textContent = "Audio: ON";
+        try { await bgAudio.play(); } catch (_) {}
+      } else {
+        btnSound.textContent = "Audio: OFF";
+        bgAudio.pause();
+      }
     };
+    window.addEventListener("pagehide", () => { bgAudio.pause(); bgAudio.currentTime = 0; });
 
     const quotes = [
-      "Admin fast respon, order aman ✨",
-      "Cek harga real-time langsung dari cloud 🍓",
-      "Pastikan transfer ke DANA atau QRIS resmi Kaii Store."
+      "Nino mode: aman, cepat, langsung proses ✨",
+      "Cek pricelist real-time dari Cloud Firestore 🎀",
+      "Transfer hanya ke DANA atau QRIS resmi Kaii Store."
     ];
-    let qIdx = 0;
-    const quoteBox = document.getElementById("quoteBox");
-    quoteBox.onclick = () => { qIdx = (qIdx + 1) % quotes.length; quoteBox.textContent = quotes[qIdx]; };
-    quoteBox.textContent = quotes[0];
+    let qi = 0;
+    quoteText.onclick = () => { qi = (qi + 1) % quotes.length; quoteText.textContent = quotes[qi]; };
+    quoteText.textContent = quotes[0];
 
-    // Audio SFX (pause saat off & berhenti saat keluar halaman)
-    let audioCtx = null, sfxOn = false;
-    const btnAudio = document.getElementById("btnAudio");
-    function beep(freq = 660) {
-      if (!sfxOn) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = freq; g.gain.value = 0.05;
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + 0.08);
-    }
-    btnAudio.onclick = () => {
-      sfxOn = !sfxOn;
-      btnAudio.textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
-      if (!sfxOn && audioCtx && audioCtx.state === "running") audioCtx.suspend();
-      else beep(780);
+    const state = {
+      products: [
+        { id: "capcut-pro", name: "CapCut Pro 1 Bulan", cat: "APK", price: 18000, desc: "Akun sesuai stok" },
+        { id: "mlbb-86", name: "MLBB 86 Diamonds", cat: "GAME", price: 22000, desc: "Via ID & Server" }
+      ],
+      cfg: { danaNum: "081316289415", danaName: "batara rezza", qrisName: "kaii store", wa: "6289507835007" },
+      admins: {},
+      user: null,
+      cat: "ALL",
+      q: ""
     };
-    window.addEventListener("pagehide", () => { if (audioCtx) audioCtx.close().catch(()=>{}); });
+
+    const norm = s => (s || "").trim().toLowerCase();
+    const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const showNotice = (msg, t = "warn") => { noticeArea.innerHTML = `<div class="notice ${t}">${msg}</div>`; };
 
     // Tabs
-    const tabs = document.querySelectorAll(".tab");
-    const sections = ["catalog", "calc", "payment", "rules", "reviews", "admin"];
-    function openTab(name) {
-      sections.forEach(s => document.getElementById("tab-" + s).classList.toggle("hidden", s !== name));
-      tabs.forEach(t => {
-        const active = t.dataset.tab === name;
-        t.classList.toggle("active", active);
-        t.classList.toggle("ghost", !active);
+    const tabNames = ["catalog", "calc", "payment", "rules", "reviews", "admin"];
+    function switchTab(name) {
+      tabNames.forEach(n => document.getElementById("tab-" + n).classList.toggle("hidden", n !== name));
+      document.querySelectorAll(".nav button").forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle("active", active);
+        b.classList.toggle("secondary", !active);
       });
-      beep(540);
     }
-    tabs.forEach(t => t.onclick = () => openTab(t.dataset.tab));
-    document.getElementById("btnOpenAdmin").onclick = () => {
-      document.querySelector('[data-tab="admin"]').classList.remove("hidden");
-      openTab("admin");
-    };
-
-    const fmtRp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
-    const normEmail = e => (e || "").trim().toLowerCase();
-
-    function showNotice(text, type = "warn") {
-      document.getElementById("globalNotice").innerHTML = `<div class="msg ${type}">${text}</div>`;
-    }
+    document.querySelectorAll(".nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    btnAdminNav.onclick = () => { document.querySelector('[data-tab="admin"]').classList.remove("hidden"); switchTab("admin"); };
 
     function renderCatalog() {
-      const grid = document.getElementById("catalogGrid");
       const list = state.products.filter(p =>
-        (state.filterCat === "ALL" || p.cat === state.filterCat) &&
-        (!state.search || (p.name + " " + p.desc).toLowerCase().includes(state.search))
+        (state.cat === "ALL" || p.cat === state.cat) &&
+        (!state.q || (p.name + " " + (p.desc || "")).toLowerCase().includes(state.q))
       );
-      grid.innerHTML = list.map(p => `
+      catalogList.innerHTML = list.map(p => `
         <div class="card">
-          <span class="pill">${p.cat}</span>
+          <span class="badge">${p.cat}</span>
           <h3 style="margin:8px 0 4px;">${p.name}</h3>
-          <div class="sub">${p.desc || ""}</div>
-          <div class="price">${fmtRp(p.price)}</div>
+          <div class="tag">${p.desc || ""}</div>
+          <div class="price">${rp(p.price)}</div>
           <div class="row">
-            <button class="small" onclick="window.__pickProd('${p.id}')">Pilih di Kalkulator</button>
-            ${state.user && state.admins[normEmail(state.user.email)] ? `<button class="ghost small" onclick="window.__editProd('${p.id}')">Edit</button>` : ""}
+            <button class="sm" onclick="window.__pick('${p.id}')">Pilih</button>
+            ${state.user && state.admins[norm(state.user.email)] ? `<button class="secondary sm" onclick="window.__edit('${p.id}')">Edit</button>` : ""}
           </div>
         </div>
-      `).join("") || `<div class="card">Produk tidak ditemukan.</div>`;
+      `).join("") || `<div class="card">Produk kosong.</div>`;
 
-      const sel = document.getElementById("calcProduct");
-      const prev = sel.value;
-      sel.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (${fmtRp(p.price)})</option>`).join("");
-      if (prev && state.products.some(p => p.id === prev)) sel.value = prev;
-      updateCalc();
+      const prev = calcProduct.value;
+      calcProduct.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (${rp(p.price)})</option>`).join("");
+      if (prev && state.products.some(p => p.id === prev)) calcProduct.value = prev;
+      calcTotalNow();
     }
-
-    window.__pickProd = id => { document.getElementById("calcProduct").value = id; updateCalc(); openTab("calc"); };
-    window.__editProd = id => {
+    window.__pick = id => { calcProduct.value = id; calcTotalNow(); switchTab("calc"); };
+    window.__edit = id => {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      prodId.value = p.id; prodName.value = p.name; prodCat.value = p.cat; prodPrice.value = p.price; prodDesc.value = p.desc || "";
-      document.querySelector('[data-tab="admin"]').classList.remove("hidden");
-      openTab("admin");
+      editProdId.value = p.id; pName.value = p.name; pCat.value = p.cat; pPrice.value = p.price; pDesc.value = p.desc || "";
+      document.querySelector('[data-tab="admin"]').classList.remove("hidden"); switchTab("admin");
     };
 
-    function updateCalc() {
+    function calcTotalNow() {
       const p = state.products.find(x => x.id === calcProduct.value) || state.products[0];
       const qty = Math.max(1, Number(calcQty.value || 1));
       const total = (p ? Number(p.price) : 0) * qty;
-      calcTotal.textContent = "Total: " + fmtRp(total);
+      calcTotal.textContent = "Total: " + rp(total);
       return { p, qty, total };
     }
-    calcProduct.onchange = calcQty.oninput = updateCalc;
+    calcProduct.onchange = calcQty.oninput = calcTotalNow;
 
-    function buildOrderText() {
-      const { p, qty, total } = updateCalc();
+    function orderText() {
+      const { p, qty, total } = calcTotalNow();
       return [
         "Halo Kaii Store, mau order:",
         `• Produk: ${p ? p.name : "-"} x${qty}`,
-        `• Total: ${fmtRp(total)}`,
+        `• Total: ${rp(total)}`,
         `• Metode: ${calcMethod.value}`,
         `• Catatan: ${calcNote.value || "-"}`,
         "Berikut bukti pembayaran saya, terimakasih."
       ].join("\n");
     }
-    btnCopyOrder.onclick = async () => { await navigator.clipboard?.writeText(buildOrderText()); showNotice("Format order disalin.", "ok"); };
-    btnWaOrder.onclick = async () => {
-      const txt = buildOrderText();
-      await navigator.clipboard?.writeText(txt).catch(()=>{});
-      window.open(`https://wa.me/${state.config.wa}?text=${encodeURIComponent(txt)}`, "_blank");
+    btnCopyOrder.onclick = async () => { await navigator.clipboard?.writeText(orderText()); showNotice("Format pesanan disalin.", "ok"); };
+    btnChatOwner.onclick = async () => {
+      const txt = orderText();
+      await navigator.clipboard?.writeText(txt).catch(() => {});
+      window.open(`https://wa.me/${state.cfg.wa}?text=${encodeURIComponent(txt)}`, "_blank");
     };
-    btnFabCs.onclick = () => window.open(`https://wa.me/${state.config.wa}?text=${encodeURIComponent("Halo CS Kaii Store, mau tanya.")}`, "_blank");
-    btnCopyDana.onclick = async () => { await navigator.clipboard?.writeText(state.config.danaNum); showNotice("Nomor DANA disalin.", "ok"); };
+    btnCopyDana.onclick = async () => { await navigator.clipboard?.writeText(state.cfg.danaNum); showNotice("Nomor DANA disalin.", "ok"); };
 
-    btnCalcBasic.onclick = () => {
+    btnBasicEval.onclick = () => {
       try {
-        const clean = basicExpr.value.replace(/[^0-9+\-*/().\s]/g, "");
+        const clean = basicInput.value.replace(/[^0-9+\-*/().\s]/g, "");
         const res = Function(`"use strict"; return (${clean || 0})`)();
-        basicResult.textContent = "= " + Number(res).toLocaleString("id-ID");
-      } catch { basicResult.textContent = "= Error"; }
+        basicOut.textContent = "= " + Number(res).toLocaleString("id-ID");
+      } catch { basicOut.textContent = "= Error"; }
     };
 
     document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
-      state.filterCat = b.dataset.cat;
-      document.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("ghost", x !== b));
+      state.cat = b.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("secondary", x !== b));
       renderCatalog();
     });
-    searchInput.oninput = e => { state.search = e.target.value.trim().toLowerCase(); renderCatalog(); };
+    searchBox.oninput = e => { state.q = norm(e.target.value); renderCatalog(); };
 
-    // Reviews (localStorage)
+    // Reviews
     function renderReviews() {
-      const arr = JSON.parse(localStorage.getItem("kaii_reviews") || "[]");
-      reviewsList.innerHTML = arr.map(r => `<div class="card" style="margin-bottom:8px;"><strong>${r.name}</strong> • ${r.rating} ★<div class="sub">${r.text}</div></div>`).join("") || `<div class="sub">Belum ada ulasan.</div>`;
+      const arr = JSON.parse(localStorage.getItem("kaii_reviews_v2") || "[]");
+      revList.innerHTML = arr.map(r => `<div class="card" style="margin-top:8px;"><strong>${r.name}</strong> • ${r.stars} ★<div class="tag">${r.msg}</div></div>`).join("") || `<div class="tag">Belum ada ulasan.</div>`;
     }
-    btnAddReview.onclick = () => {
-      const name = revName.value.trim() || "Pembeli";
-      const text = revText.value.trim();
-      if (!text) return;
-      const arr = JSON.parse(localStorage.getItem("kaii_reviews") || "[]");
-      arr.unshift({ name, rating: revRating.value, text });
-      localStorage.setItem("kaii_reviews", JSON.stringify(arr.slice(0, 30)));
-      revText.value = "";
+    btnSendRev.onclick = () => {
+      const msg = revMsg.value.trim();
+      if (!msg) return;
+      const arr = JSON.parse(localStorage.getItem("kaii_reviews_v2") || "[]");
+      arr.unshift({ name: revName.value.trim() || "Pembeli", stars: revStars.value, msg });
+      localStorage.setItem("kaii_reviews_v2", JSON.stringify(arr.slice(0, 30)));
+      revMsg.value = "";
       renderReviews();
     };
     renderReviews();
 
-    // Firestore realtime listeners
+    // Firestore listeners
     onSnapshot(collection(db, "products"), snap => {
-      if (!snap.empty) {
-        state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      }
+      if (!snap.empty) state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderCatalog();
       syncStatus.textContent = "Terhubung real-time ke Cloud Firestore (pricelist-kaii).";
     }, err => {
       renderCatalog();
-      syncStatus.textContent = "Mode lokal/fallback: " + err.message;
+      syncStatus.textContent = "Fallback lokal: " + err.message;
     });
 
     onSnapshot(doc(db, "settings", "store"), snap => {
       if (!snap.exists()) return;
-      state.config = { ...state.config, ...snap.data() };
-      danaNum.textContent = state.config.danaNum;
-      danaName.textContent = state.config.danaName;
-      qrisName.textContent = state.config.qrisName;
-      cfgDanaNum.value = state.config.danaNum;
-      cfgDanaName.value = state.config.danaName;
-      cfgQrisName.value = state.config.qrisName;
-      cfgWa.value = state.config.wa;
+      state.cfg = { ...state.cfg, ...snap.data() };
+      lblDanaNum.textContent = state.cfg.danaNum;
+      lblDanaName.textContent = state.cfg.danaName;
+      lblQrisName.textContent = state.cfg.qrisName;
+      cDanaNum.value = state.cfg.danaNum;
+      cDanaName.value = state.cfg.danaName;
+      cQrisName.value = state.cfg.qrisName;
+      cWa.value = state.cfg.wa;
     });
 
     onSnapshot(collection(db, "admins"), snap => {
       const map = {};
-      snap.forEach(d => { map[normEmail(d.id)] = d.data().role || "admin"; });
+      snap.forEach(d => { map[norm(d.id)] = d.data().role || "admin"; });
       state.admins = map;
-      renderAdminTable();
-      updateAdminUI();
+      renderAdmins();
+      updateAuthBox();
     });
 
     onSnapshot(query(collection(db, "logs"), orderBy("at", "desc"), limit(15)), snap => {
-      logsBox.innerHTML = snap.docs.map(d => {
+      logRows.innerHTML = snap.docs.map(d => {
         const x = d.data();
         return `<div>• [${x.by || "-"}] ${x.action || ""}</div>`;
       }).join("") || "Belum ada log.";
     }, () => {});
 
-    async function writeLog(action) {
+    async function logAct(action) {
       if (!state.user) return;
-      await setDoc(doc(collection(db, "logs")), { by: state.user.email, action, at: serverTimestamp() }).catch(()=>{});
+      await setDoc(doc(collection(db, "logs")), { by: state.user.email, action, at: serverTimestamp() }).catch(() => {});
     }
 
-    function authErrMsg(code) {
-      if (code === "auth/operation-not-allowed") return "Login Email/Password belum diaktifkan di Firebase Console.";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password") return "Email atau password salah.";
-      if (code === "auth/email-already-in-use") return "Email sudah terdaftar, silakan klik Masuk.";
-      return code || "Gagal autentikasi.";
-    }
-
-    btnSignIn.onclick = async () => {
-      authMsg.innerHTML = "";
-      try {
-        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPass.value);
-      } catch (e) {
-        authMsg.innerHTML = `<div class="msg err">${authErrMsg(e.code)}</div>`;
-      }
+    btnLogin.onclick = async () => {
+      authStatus.innerHTML = "";
+      try { await signInWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value); }
+      catch (e) { authStatus.innerHTML = `<div class="notice err">${e.code || e.message}</div>`; }
     };
-
-    btnSignUp.onclick = async () => {
-      authMsg.innerHTML = "";
+    btnRegister.onclick = async () => {
+      authStatus.innerHTML = "";
       try {
-        const cred = await createUserWithEmailAndPassword(auth, authEmail.value.trim(), authPass.value);
-        const email = normEmail(cred.user.email);
+        const cred = await createUserWithEmailAndPassword(auth, emailInp.value.trim(), passInp.value);
+        const email = norm(cred.user.email);
         const existing = await getDocs(collection(db, "admins"));
-        const role = existing.empty ? "owner" : "admin";
         if (existing.empty) {
           await setDoc(doc(db, "admins", email), { email, role: "owner", createdAt: serverTimestamp() });
         }
-        await writeLog(`Daftar akun (${role})`);
-      } catch (e) {
-        authMsg.innerHTML = `<div class="msg err">${authErrMsg(e.code)}</div>`;
-      }
+        await logAct("Daftar akun admin");
+      } catch (e) { authStatus.innerHTML = `<div class="notice err">${e.code || e.message}</div>`; }
     };
+    btnLogout.onclick = () => signOut(auth);
 
-    btnSignOut.onclick = () => signOut(auth);
-
-    function updateAdminUI() {
+    function updateAuthBox() {
       const u = state.user;
-      if (!u) {
-        adminAuthBox.classList.remove("hidden");
-        adminDashboard.classList.add("hidden");
-        return;
-      }
-      const email = normEmail(u.email);
-      const role = state.admins[email];
-      adminAuthBox.classList.add("hidden");
-      adminDashboard.classList.remove("hidden");
-      currentAdminEmail.textContent = u.email;
-      currentAdminRole.textContent = role || "bukan admin";
-      if (!role) {
-        showNotice("Email ini belum terdaftar di koleksi admins. Minta owner menambahkan email kamu.", "warn");
-      }
+      if (!u) { authCard.classList.remove("hidden"); dashCard.classList.add("hidden"); return; }
+      authCard.classList.add("hidden"); dashCard.classList.remove("hidden");
+      activeEmail.textContent = u.email;
+      activeRole.textContent = state.admins[norm(u.email)] || "bukan admin";
       renderCatalog();
     }
+    onAuthStateChanged(auth, u => { state.user = u; updateAuthBox(); });
 
-    onAuthStateChanged(auth, u => {
-      state.user = u;
-      updateAdminUI();
-    });
-
-    function isOwner() {
-      return state.user && state.admins[normEmail(state.user.email)] === "owner";
-    }
-    function isAdmin() {
-      return state.user && Boolean(state.admins[normEmail(state.user.email)]);
-    }
+    const isAdm = () => state.user && Boolean(state.admins[norm(state.user.email)]);
+    const isOwn = () => state.user && state.admins[norm(state.user.email)] === "owner";
 
     btnSaveProd.onclick = async () => {
-      if (!isAdmin()) return showNotice("Hanya admin yang bisa menyimpan produk.", "err");
-      const name = prodName.value.trim();
+      if (!isAdm()) return showNotice("Hanya admin yang bisa menyimpan produk.", "err");
+      const name = pName.value.trim();
       if (!name) return;
-      const id = (prodId.value || name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4));
-      await setDoc(doc(db, "products", id), {
-        name, cat: prodCat.value, price: Number(prodPrice.value || 0), desc: prodDesc.value.trim()
-      });
-      await writeLog(`Simpan produk: ${name}`);
-      prodId.value = ""; prodName.value = ""; prodDesc.value = "";
-      showNotice("Produk tersimpan ke Cloud Firestore.", "ok");
+      const id = editProdId.value || (norm(name).replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4));
+      await setDoc(doc(db, "products", id), { name, cat: pCat.value, price: Number(pPrice.value || 0), desc: pDesc.value.trim() });
+      await logAct("Simpan produk " + name);
+      editProdId.value = ""; pName.value = ""; pDesc.value = "";
+      showNotice("Produk tersimpan ke Firestore.", "ok");
     };
-    btnResetProd.onclick = () => { prodId.value = ""; prodName.value = ""; prodDesc.value = ""; prodPrice.value = "15000"; };
+    btnClearProd.onclick = () => { editProdId.value = ""; pName.value = ""; pDesc.value = ""; pPrice.value = "15000"; };
 
     btnSaveCfg.onclick = async () => {
-      if (!isAdmin()) return showNotice("Hanya admin yang bisa mengubah pengaturan.", "err");
-      const cfg = {
-        danaNum: cfgDanaNum.value.trim(),
-        danaName: cfgDanaName.value.trim(),
-        qrisName: cfgQrisName.value.trim(),
-        wa: cfgWa.value.trim()
-      };
+      if (!isAdm()) return showNotice("Hanya admin yang bisa mengubah pengaturan.", "err");
+      const cfg = { danaNum: cDanaNum.value.trim(), danaName: cDanaName.value.trim(), qrisName: cQrisName.value.trim(), wa: cWa.value.trim() };
       await setDoc(doc(db, "settings", "store"), cfg, { merge: true });
-      await writeLog("Update pengaturan pembayaran/WA");
+      await logAct("Update pengaturan toko");
       showNotice("Pengaturan toko tersimpan.", "ok");
     };
 
-    btnAddAdmin.onclick = async () => {
-      if (!isOwner()) return showNotice("Hanya owner yang bisa mengelola daftar admin.", "err");
-      const email = normEmail(newAdminEmail.value);
+    btnAddAdm.onclick = async () => {
+      if (!isOwn()) return showNotice("Hanya owner yang bisa kelola admin.", "err");
+      const email = norm(admEmail.value);
       if (!email.includes("@")) return;
-      await setDoc(doc(db, "admins", email), { email, role: newAdminRole.value, updatedAt: serverTimestamp() });
-      await writeLog(`Set admin ${email} (${newAdminRole.value})`);
-      newAdminEmail.value = "";
+      await setDoc(doc(db, "admins", email), { email, role: admRole.value, updatedAt: serverTimestamp() });
+      await logAct(`Set admin ${email} (${admRole.value})`);
+      admEmail.value = "";
       showNotice("Daftar admin diperbarui.", "ok");
     };
 
-    function renderAdminTable() {
-      const owner = isOwner();
-      const entries = Object.entries(state.admins);
-      adminTableBody.innerHTML = entries.map(([email, role]) => `
+    function renderAdmins() {
+      const own = isOwn();
+      admRows.innerHTML = Object.entries(state.admins).map(([email, role]) => `
         <tr>
           <td>${email}</td>
-          <td><span class="pill">${role}</span></td>
-          <td>
-            ${owner ? `<button class="danger small" onclick="window.__delAdmin('${email}')">Hapus</button>` : "-"}
-          </td>
+          <td><span class="badge">${role}</span></td>
+          <td>${own ? `<button class="danger sm" onclick="window.__delAdm('${email}')">Hapus</button>` : "-"}</td>
         </tr>
-      `).join("") || `<tr><td colspan="3">Belum ada admin di Firestore.</td></tr>`;
+      `).join("") || `<tr><td colspan="3">Belum ada admin.</td></tr>`;
     }
-
-    window.__delAdmin = async email => {
-      if (!isOwner()) return showNotice("Hanya owner yang bisa menghapus admin.", "err");
-      await deleteDoc(doc(db, "admins", normEmail(email)));
-      await writeLog(`Hapus admin ${email}`);
+    window.__delAdm = async email => {
+      if (!isOwn()) return showNotice("Hanya owner yang bisa hapus admin.", "err");
+      await deleteDoc(doc(db, "admins", norm(email)));
+      await logAct("Hapus admin " + email);
     };
   </script>
 </body>
