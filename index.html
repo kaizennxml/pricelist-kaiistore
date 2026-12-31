@@ -92,6 +92,14 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden pb-24">
 
+  <!-- Background Video (bg-nino.mp4) -->
+  <div class="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
+    <video id="bg-nino-video" autoplay muted loop playsinline preload="metadata" class="w-full h-full object-cover opacity-40">
+      <source src="bg-nino.mp4" type="video/mp4" />
+    </video>
+    <div class="absolute inset-0 bg-gradient-to-b from-milk/75 via-milk/60 to-milk/80"></div>
+  </div>
+
   <!-- Decorative Floating Stickers -->
   <div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none" aria-hidden="true">
     <span class="absolute top-20 left-[5%] text-3xl float-a opacity-70">🍓</span>
@@ -106,7 +114,7 @@
   <header class="sticky top-0 z-30 px-3 sm:px-4 pt-3 pb-2">
     <div class="max-w-6xl mx-auto bg-white/90 backdrop-blur-md border-2 border-strawberry rounded-3xl px-3.5 sm:px-5 py-3 shadow-lg shadow-pink-200/40">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Store Profile Avatar (kaii.jpg with emoji fallback) -->
+        <!-- Store Profile Avatar (kaii.jpg with emoji fallback) + Clock & Calendar -->
         <div class="flex items-center gap-3 min-w-0">
           <div class="relative w-12 h-12 rounded-full bg-gradient-to-tr from-berry-400 to-purple-400 p-0.5 shadow-sm shrink-0">
             <img
@@ -126,6 +134,12 @@
             <p id="header-tagline" class="text-[11px] sm:text-xs font-semibold text-pink-400 truncate">
               APK Premium &amp; Kebutuhan Game
             </p>
+            <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-milk/90 border border-strawberry text-[10px] sm:text-[11px] font-bold text-berry-600">
+              <span>🕒</span>
+              <span id="profile-clock">--:--:--</span>
+              <span class="text-pink-300">•</span>
+              <span id="profile-calendar">---</span>
+            </div>
           </div>
         </div>
 
@@ -149,6 +163,16 @@
           >
             <span id="sound-icon">🔊</span>
             <span class="hidden sm:inline" id="sound-label">SFX On</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="window.openMusicModal()"
+            class="kawaii-btn inline-flex items-center gap-1 px-3 py-2 rounded-full bg-milk hover:bg-strawberry/70 text-berry-600 border-2 border-strawberry text-xs font-bold"
+            title="Cari &amp; Putar Lagu"
+          >
+            <span>🎵</span>
+            <span class="hidden sm:inline">Musik</span>
           </button>
 
           <button
@@ -701,6 +725,48 @@
     </div>
   </div>
 
+  <!-- MODAL 8: SEARCH & PUTAR MUSIK BEBAS (z-[88]) -->
+  <div id="music-modal" class="fixed inset-0 z-[88] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="animate-pop bg-white border-2 border-strawberry rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-milk via-white to-lavender border-b-2 border-strawberry flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-heading text-base font-bold text-berry-600">🎵 Cari &amp; Putar Lagu</h3>
+          <p id="music-now-playing" class="text-[11px] font-semibold text-slate-500 truncate">Belum ada lagu diputar</p>
+        </div>
+        <button type="button" onclick="window.closeSubModal('music-modal')" class="w-8 h-8 rounded-full bg-white border-2 border-strawberry text-slate-500 font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 overflow-y-auto cute-scroll flex-grow">
+        <form onsubmit="window.searchMusic(event)" class="flex gap-2">
+          <input
+            id="music-search-input"
+            type="text"
+            placeholder="Ketik judul lagu / artis (contoh: anime, lo-fi)..."
+            class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-milk/60 border-2 border-strawberry rounded-full focus:outline-none focus:border-berry-400"
+          />
+          <button type="submit" class="kawaii-btn px-4 py-2 rounded-full bg-berry-500 hover:bg-berry-600 text-white text-xs font-bold shrink-0">
+            Cari
+          </button>
+        </form>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.playRandomTrack()" class="kawaii-btn flex-1 py-2 rounded-full bg-lavender hover:bg-purple-200/70 text-purple-800 border-2 border-purple-200 text-xs font-bold">
+            🎲 Acak Lagu
+          </button>
+          <button type="button" id="btn-music-playpause" onclick="window.toggleMusicPlay()" class="kawaii-btn flex-1 py-2 rounded-full bg-butter hover:bg-amber-100 text-amber-800 border-2 border-amber-200 text-xs font-bold">
+            ▶️ Play
+          </button>
+        </div>
+
+        <p id="music-status" class="text-[11px] font-semibold text-slate-400 text-center">
+          Ketik judul lagu lalu klik Cari (preview ~30 detik dari iTunes).
+        </p>
+
+        <div id="music-results" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION (z-[90]) -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[90] transition-all duration-300 -translate-y-12 opacity-0 pointer-events-none">
     <div class="bg-white border-2 border-berry-400 text-berry-600 px-5 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-bold whitespace-nowrap">
@@ -1043,7 +1109,7 @@
     }
 
     function closeAllModals() {
-      ['pricelist-modal', 'bag-drawer', 'payment-modal', 'auth-modal', 'admin-panel-modal', 'product-form-modal', 'variant-form-modal'].forEach(id => {
+      ['pricelist-modal', 'bag-drawer', 'payment-modal', 'auth-modal', 'admin-panel-modal', 'product-form-modal', 'variant-form-modal', 'music-modal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
       });
@@ -1073,6 +1139,25 @@
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
+
+    // Profile Clock & Calendar
+    function updateProfileClockCalendar() {
+      const now = new Date();
+      const clockEl = document.getElementById('profile-clock');
+      const calEl = document.getElementById('profile-calendar');
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      }
+      if (calEl) {
+        calEl.textContent = now.toLocaleDateString('id-ID', {
+          weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+        });
+      }
+    }
+    updateProfileClockCalendar();
+    setInterval(updateProfileClockCalendar, 1000);
 
     // Renderers
     function renderHeader() {
@@ -1371,7 +1456,6 @@
         }
         state.user = cred.user;
 
-        // First account to log in becomes 'owner' when admins collection is empty
         if (state.admins.length === 0) {
           await setDoc(adminDocRef(email), {
             email,
@@ -1804,8 +1888,128 @@
       }
     };
 
+    // Music Search & Playback (iTunes Search API)
+    const bgmPlayer = new Audio();
+    bgmPlayer.loop = true;
+    bgmPlayer.preload = 'metadata';
+    bgmPlayer.volume = 0.65;
+
+    let musicResultsCache = [];
+
+    function updateMusicUI(titleText) {
+      const nowEl = document.getElementById('music-now-playing');
+      const btnEl = document.getElementById('btn-music-playpause');
+      if (nowEl && titleText) nowEl.textContent = titleText;
+      if (btnEl) btnEl.textContent = bgmPlayer.paused ? '▶️ Play' : '⏸️ Pause';
+    }
+
+    function playTrackFromCache(idx) {
+      const item = musicResultsCache[idx];
+      if (!item || !item.previewUrl) return;
+      bgmPlayer.src = item.previewUrl;
+      const label = `${item.trackName} — ${item.artistName}`;
+      updateMusicUI(label);
+      if (state.sfxOn) {
+        bgmPlayer.play().then(() => updateMusicUI(label)).catch(() => {
+          showToast('Klik tombol Play untuk memulai lagu 🎵');
+        });
+      } else {
+        bgmPlayer.pause();
+        updateMusicUI(`${label} (SFX Off)`);
+      }
+      showToast(`Dipilih: ${item.trackName}`);
+    }
+
+    window.openMusicModal = () => {
+      playSfx(720);
+      showModalFlex('music-modal');
+    };
+
+    window.toggleMusicPlay = () => {
+      if (!bgmPlayer.src) {
+        showToast('Cari & pilih lagu dulu ya 🎵');
+        return;
+      }
+      if (bgmPlayer.paused) {
+        state.sfxOn = true;
+        document.getElementById('sound-icon').textContent = '🔊';
+        document.getElementById('sound-label').textContent = 'SFX On';
+        bgmPlayer.play().then(() => updateMusicUI()).catch(() => {});
+      } else {
+        bgmPlayer.pause();
+        updateMusicUI();
+      }
+    };
+
+    window.searchMusic = async (ev) => {
+      if (ev) ev.preventDefault();
+      const input = document.getElementById('music-search-input');
+      const statusEl = document.getElementById('music-status');
+      const listEl = document.getElementById('music-results');
+      const query = (input ? input.value : '').trim();
+      if (!query) {
+        showToast('Ketik judul lagu atau nama artis dulu');
+        return;
+      }
+      statusEl.textContent = 'Mencari lagu...';
+      listEl.innerHTML = '';
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?media=music&limit=10&term=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        musicResultsCache = (data.results || []).filter(r => r.previewUrl);
+        if (!musicResultsCache.length) {
+          statusEl.textContent = 'Lagu tidak ditemukan. Coba kata kunci lain.';
+          return;
+        }
+        statusEl.textContent = `Ditemukan ${musicResultsCache.length} lagu. Klik untuk memutar:`;
+        listEl.innerHTML = musicResultsCache.map((item, idx) => `
+          <button
+            type="button"
+            onclick="window.selectMusicTrack(${idx})"
+            class="kawaii-btn w-full text-left bg-milk/60 hover:bg-milk border-2 border-strawberry rounded-2xl p-2.5 flex items-center gap-3"
+          >
+            <img src="${item.artworkUrl60 || ''}" alt="" class="w-10 h-10 rounded-xl object-cover bg-white shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 truncate">${String(item.trackName || '').replace(/</g, '&lt;')}</p>
+              <p class="text-[11px] font-semibold text-slate-500 truncate">${String(item.artistName || '').replace(/</g, '&lt;')}</p>
+            </div>
+            <span class="text-berry-500 text-xs font-bold shrink-0">▶</span>
+          </button>
+        `).join('');
+      } catch (e) {
+        statusEl.textContent = 'Gagal memuat hasil pencarian. Periksa koneksi internet.';
+      }
+    };
+
+    window.selectMusicTrack = (idx) => playTrackFromCache(idx);
+
+    window.playRandomTrack = () => {
+      if (!musicResultsCache.length) {
+        showToast('Cari lagu dulu untuk diacak 🎲');
+        return;
+      }
+      const nextIdx = Math.floor(Math.random() * musicResultsCache.length);
+      playTrackFromCache(nextIdx);
+    };
+
+    const originalToggleSound = window.toggleSound;
+    window.toggleSound = () => {
+      originalToggleSound();
+      if (!state.sfxOn) bgmPlayer.pause();
+      else if (bgmPlayer.src) bgmPlayer.play().catch(() => {});
+      updateMusicUI();
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) bgmPlayer.pause();
+      else if (state.sfxOn && bgmPlayer.src) bgmPlayer.play().catch(() => {});
+      updateMusicUI();
+    });
+    window.addEventListener('pagehide', () => bgmPlayer.pause());
+    window.addEventListener('beforeunload', () => bgmPlayer.pause());
+
     // Close modals on backdrop click
-    ['pricelist-modal', 'bag-drawer', 'payment-modal'].forEach(id => {
+    ['pricelist-modal', 'bag-drawer', 'payment-modal', 'music-modal'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', ev => { if (ev.target === el) closeAllModals(); });
     });
