@@ -92,8 +92,9 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden pb-24">
 
-  <!-- Background Video (bg-nino.mp4) -->
+  <!-- Background Video (bg-nino.mp4) with pastel gradient overlay & fallback -->
   <div class="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="absolute inset-0 bg-gradient-to-br from-strawberry/60 via-milk to-lavender/70"></div>
     <video id="bg-nino-video" autoplay muted loop playsinline preload="metadata" class="w-full h-full object-cover opacity-40">
       <source src="bg-nino.mp4" type="video/mp4" />
     </video>
@@ -177,6 +178,16 @@
 
           <button
             type="button"
+            onclick="window.openTopupCalc()"
+            class="kawaii-btn inline-flex items-center gap-1 px-3 py-2 rounded-full bg-butter hover:bg-amber-100 text-amber-800 border-2 border-amber-200 text-xs font-bold"
+            title="Kalkulator Top-Up"
+          >
+            <span>🧮</span>
+            <span class="hidden sm:inline">Calc Top-Up</span>
+          </button>
+
+          <button
+            type="button"
             onclick="window.openBagDrawer()"
             class="kawaii-btn relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-berry-500 hover:bg-berry-600 text-white text-xs font-bold shadow-md shadow-pink-200"
           >
@@ -227,7 +238,7 @@
       <div class="flex flex-wrap items-center gap-2 min-w-0">
         <span class="text-xs sm:text-sm font-bold truncate">👑 <span id="ribbon-admin-email">admin</span></span>
         <span id="ribbon-admin-role" class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[10px] font-bold uppercase">owner</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">☁️ Live Sync</span>
+        <span id="cloud-sync-pill" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">☁️ Preview Mode</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" onclick="window.toggleEditMode()" id="btn-ribbon-edit" class="kawaii-btn px-3 py-1.5 rounded-full bg-white text-berry-600 text-xs font-bold shadow-sm">
@@ -300,14 +311,10 @@
     <span class="hidden sm:inline">Chat Owner</span>
   </button>
 
-  <!-- =================================================================
-       MODAL 1: FULL PRODUCT PRICELIST / BOTTOM SHEET (z-40)
-  ================================================================== -->
+  <!-- MODAL 1: FULL PRODUCT PRICELIST (z-40) -->
   <div id="pricelist-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-sm">
     <div class="animate-pop bg-white border-t-4 sm:border-2 border-strawberry rounded-t-[2rem] sm:rounded-3xl w-full max-w-2xl max-h-[92vh] sm:max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="sm:hidden w-12 h-1.5 bg-strawberry rounded-full mx-auto mt-2.5 -mb-1"></div>
-
-      <!-- Header -->
       <div class="px-5 py-4 bg-gradient-to-r from-milk via-white to-lavender border-b-2 border-strawberry flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="pl-emoji" class="w-12 h-12 rounded-2xl bg-white border-2 border-strawberry flex items-center justify-center text-2xl shrink-0">💎</div>
@@ -316,74 +323,53 @@
             <h2 id="pl-title" class="font-heading text-lg sm:text-xl font-bold text-slate-800 truncate">MLBB Diamonds</h2>
           </div>
         </div>
-        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 hover:text-berry-600 font-bold flex items-center justify-center shrink-0">
-          ✕
-        </button>
+        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 hover:text-berry-600 font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- Body -->
       <div class="p-4 sm:p-5 overflow-y-auto cute-scroll flex-grow space-y-4">
-        <!-- Server Dropdown (MLBB) -->
         <div id="pl-server-wrap" class="hidden bg-lavender/60 border-2 border-purple-200 rounded-2xl p-3.5">
           <label for="pl-server-select" class="block text-xs font-bold text-purple-800 mb-1.5">🌏 Pilih Server:</label>
           <select id="pl-server-select" onchange="window.changeServer(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-purple-200 text-sm font-bold text-slate-700 focus:outline-none focus:border-purple-400"></select>
         </div>
 
-        <!-- Variants Count & Admin Add Variant Button -->
         <div class="flex items-center justify-between gap-2">
           <p class="text-xs font-bold text-slate-500">✨ Pilih Varian / Nominal (<span id="pl-variant-count">0</span>):</p>
-          <button type="button" id="btn-add-variant" onclick="window.openVariantForm()" class="hidden kawaii-btn px-3 py-1.5 rounded-full bg-milk text-berry-600 border border-strawberry text-xs font-bold">
-            + Tambah Varian
-          </button>
+          <button type="button" id="btn-add-variant" onclick="window.openVariantForm()" class="hidden kawaii-btn px-3 py-1.5 rounded-full bg-milk text-berry-600 border border-strawberry text-xs font-bold">+ Tambah Varian</button>
         </div>
 
-        <!-- Variants Grid -->
         <div id="pl-variants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-        <!-- Optional Note / ID / Email -->
         <div class="bg-butter border-2 border-amber-200 rounded-2xl p-3.5">
           <label for="pl-note-input" id="pl-note-label" class="block text-xs font-bold text-amber-900 mb-1.5">📝 ID Game / Email / Catatan (Opsional)</label>
           <input id="pl-note-input" type="text" placeholder="Contoh: 12345678 (2109) atau email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-200 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-berry-400" />
         </div>
 
-        <!-- S&K Singkat -->
         <div class="bg-lavender/50 border border-purple-200 rounded-2xl p-3 text-[11px] font-semibold text-slate-600">
           <span class="font-bold text-purple-800">📌 S&amp;K Singkat:</span> Pastikan ID / Server / Email sudah benar sebelum transfer. Proses 1–15 menit sesuai antrian &amp; bergaransi sesuai ketentuan produk.
         </div>
       </div>
 
-      <!-- Footer Actions -->
       <div class="p-4 bg-white border-t-2 border-strawberry flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0">
           <span class="block text-[10px] font-bold text-slate-400 uppercase">Varian Dipilih</span>
           <p id="pl-selected-label" class="font-heading text-sm sm:text-base font-bold text-berry-600 truncate">-</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.addSelectedToBag()" class="kawaii-btn flex-1 sm:flex-none px-4 py-3 rounded-full bg-milk hover:bg-strawberry text-berry-600 border-2 border-strawberry text-xs sm:text-sm font-bold">
-            🛍️ Tambah ke Order Bag
-          </button>
-          <button type="button" onclick="window.continueToPaymentFromProduct()" class="kawaii-btn flex-1 sm:flex-none px-5 py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 hover:from-berry-600 hover:to-purple-600 text-white text-xs sm:text-sm font-bold shadow-md">
-            💳 Lanjut Payment
-          </button>
+          <button type="button" onclick="window.addSelectedToBag()" class="kawaii-btn flex-1 sm:flex-none px-4 py-3 rounded-full bg-milk hover:bg-strawberry text-berry-600 border-2 border-strawberry text-xs sm:text-sm font-bold">🛍️ Tambah ke Order Bag</button>
+          <button type="button" onclick="window.continueToPaymentFromProduct()" class="kawaii-btn flex-1 sm:flex-none px-5 py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 hover:from-berry-600 hover:to-purple-600 text-white text-xs sm:text-sm font-bold shadow-md">💳 Lanjut Payment</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 2: ORDER BAG DRAWER (z-50)
-  ================================================================== -->
+  <!-- MODAL 2: ORDER BAG DRAWER (z-50) -->
   <div id="bag-drawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/40 backdrop-blur-sm">
     <div class="animate-pop bg-white border-l-4 border-strawberry w-full max-w-md h-full flex flex-col shadow-2xl">
       <div class="px-5 py-4 bg-milk border-b-2 border-strawberry flex items-center justify-between">
         <h2 class="font-heading text-lg font-bold text-berry-600">🛍️ Order Bag</h2>
-        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 font-bold flex items-center justify-center">
-          ✕
-        </button>
+        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 font-bold flex items-center justify-center">✕</button>
       </div>
-
       <div id="bag-items-list" class="p-4 overflow-y-auto cute-scroll flex-grow space-y-2.5"></div>
-
       <div class="p-4 bg-milk/80 border-t-2 border-strawberry space-y-3">
         <div>
           <label for="bag-note-input" class="block text-xs font-bold text-slate-600 mb-1">Catatan / ID / Email Tambahan (Opsional)</label>
@@ -394,20 +380,14 @@
           <span id="bag-total-price" class="font-heading text-xl font-bold text-berry-600">Rp0</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.clearBag()" class="kawaii-btn px-4 py-3 rounded-full bg-white border-2 border-strawberry text-berry-600 text-xs font-bold">
-            Kosongkan
-          </button>
-          <button type="button" onclick="window.continueToPaymentFromBag()" class="kawaii-btn flex-1 px-5 py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 text-white text-sm font-bold shadow-md">
-            💳 Lanjut Payment
-          </button>
+          <button type="button" onclick="window.clearBag()" class="kawaii-btn px-4 py-3 rounded-full bg-white border-2 border-strawberry text-berry-600 text-xs font-bold">Kosongkan</button>
+          <button type="button" onclick="window.continueToPaymentFromBag()" class="kawaii-btn flex-1 px-5 py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 text-white text-sm font-bold shadow-md">💳 Lanjut Payment</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 3: INTEGRATED PAYMENT HUB (z-[60])
-  ================================================================== -->
+  <!-- MODAL 3: PAYMENT HUB (z-[60]) -->
   <div id="payment-modal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="animate-pop bg-white border-t-4 sm:border-2 border-strawberry rounded-t-[2rem] sm:rounded-3xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-gradient-to-r from-milk via-butter to-lavender border-b-2 border-strawberry flex items-center justify-between gap-3">
@@ -415,34 +395,22 @@
           <span id="pay-store-name" class="text-[10px] font-bold uppercase tracking-wider text-berry-500">Kaii Store</span>
           <h2 class="font-heading text-xl font-bold text-slate-800">💖 Payment Hub</h2>
         </div>
-        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 hover:text-berry-600 font-bold flex items-center justify-center">
-          ✕
-        </button>
+        <button type="button" onclick="window.closeAllModals()" class="kawaii-btn w-9 h-9 rounded-full bg-white border-2 border-strawberry text-slate-500 hover:text-berry-600 font-bold flex items-center justify-center">✕</button>
       </div>
-
       <div class="p-4 sm:p-6 overflow-y-auto cute-scroll flex-grow space-y-5">
-        <!-- Order Summary & Automatic Total -->
         <div class="bg-milk/90 border-2 border-strawberry rounded-3xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h3 class="font-heading text-sm sm:text-base font-bold text-berry-600">🧾 Ringkasan Pesanan</h3>
-            <span id="pay-total-badge" class="font-heading text-lg font-bold text-berry-600 bg-white px-4 py-1 rounded-full border-2 border-strawberry">
-              Rp0
-            </span>
+            <span id="pay-total-badge" class="font-heading text-lg font-bold text-berry-600 bg-white px-4 py-1 rounded-full border-2 border-strawberry">Rp0</span>
           </div>
           <div id="pay-summary-list" class="space-y-1 text-xs font-semibold text-slate-600"></div>
           <p id="pay-summary-note" class="hidden mt-2 text-xs font-bold text-amber-900 bg-butter px-3 py-1.5 rounded-xl border border-amber-200"></p>
         </div>
 
-        <!-- Payment Methods (ONLY 2: DANA & QRIS) -->
         <div>
           <p class="font-heading text-sm font-bold text-slate-700 mb-2.5">✨ Pilih Metode Pembayaran:</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Card 1: DANA -->
-            <div
-              id="method-card-dana"
-              onclick="window.selectPaymentMethod('DANA')"
-              class="kawaii-btn cursor-pointer bg-white border-2 border-sky-400 ring-2 ring-sky-100 rounded-3xl p-4 shadow-sm flex flex-col justify-between"
-            >
+            <div id="method-card-dana" onclick="window.selectPaymentMethod('DANA')" class="kawaii-btn cursor-pointer bg-white border-2 border-sky-400 ring-2 ring-sky-100 rounded-3xl p-4 shadow-sm flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                   <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">💙 DANA</span>
@@ -451,21 +419,10 @@
                 <p id="pay-dana-number" class="font-heading text-xl font-bold text-slate-800 tracking-wide">081316289415</p>
                 <p id="pay-dana-name" class="text-xs font-bold text-slate-500 mt-0.5">A/N batara rezza</p>
               </div>
-              <button
-                type="button"
-                onclick="event.stopPropagation(); window.copyDanaNumber();"
-                class="kawaii-btn mt-4 w-full py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-sky-200 text-xs font-bold"
-              >
-                📋 Copy Nomor DANA
-              </button>
+              <button type="button" onclick="event.stopPropagation(); window.copyDanaNumber();" class="kawaii-btn mt-4 w-full py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-sky-200 text-xs font-bold">📋 Copy Nomor DANA</button>
             </div>
 
-            <!-- Card 2: QRIS -->
-            <div
-              id="method-card-qris"
-              onclick="window.selectPaymentMethod('QRIS')"
-              class="kawaii-btn cursor-pointer bg-white border-2 border-strawberry rounded-3xl p-4 shadow-sm flex flex-col justify-between text-center"
-            >
+            <div id="method-card-qris" onclick="window.selectPaymentMethod('QRIS')" class="kawaii-btn cursor-pointer bg-white border-2 border-strawberry rounded-3xl p-4 shadow-sm flex flex-col justify-between text-center">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                   <span class="px-3 py-1 rounded-full bg-milk text-berry-600 border border-strawberry text-xs font-bold">🎀 QRIS</span>
@@ -480,7 +437,7 @@
                   />
                   <div id="qris-fallback" class="hidden flex flex-col items-center justify-center text-center px-2">
                     <span class="text-3xl mb-1">📷</span>
-                    <p class="text-xs font-bold text-slate-600">File qris-kaii.jpg belum ditemukan</p>
+                    <p class="text-xs font-bold text-slate-600">Preview QRIS Kaii Store</p>
                     <p class="text-[11px] font-semibold text-slate-400">Letakkan qris-kaii.jpg satu folder dengan HTML ini</p>
                   </div>
                 </div>
@@ -491,26 +448,17 @@
         </div>
       </div>
 
-      <!-- Footer: Direct Owner WhatsApp Confirmation -->
       <div class="p-4 sm:px-6 bg-white border-t-2 border-strawberry space-y-2.5">
-        <button
-          type="button"
-          onclick="window.confirmPaymentViaWhatsApp()"
-          class="kawaii-btn w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-bold shadow-lg shadow-emerald-200/70 flex items-center justify-center gap-2"
-        >
+        <button type="button" onclick="window.confirmPaymentViaWhatsApp()" class="kawaii-btn w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-sm font-bold shadow-lg shadow-emerald-200/70 flex items-center justify-center gap-2">
           <span class="text-lg leading-none">💬</span>
           <span>Kirim Bukti Pembayaran via WhatsApp</span>
         </button>
-        <p class="text-[11px] font-semibold text-center text-slate-400">
-          Otomatis membuka chat Owner &amp; menyalin rincian pesanan Anda
-        </p>
+        <p class="text-[11px] font-semibold text-center text-slate-400">Otomatis membuka chat Owner &amp; menyalin rincian pesanan Anda</p>
       </div>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 4: ADMIN EMAIL/PASSWORD LOGIN & REGISTER (z-[70])
-  ================================================================== -->
+  <!-- MODAL 4: ADMIN AUTH (z-[70]) -->
   <div id="auth-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="animate-pop bg-white border-2 border-strawberry rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-milk border-b-2 border-strawberry flex items-center justify-between">
@@ -519,14 +467,9 @@
       </div>
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-1.5 bg-milk p-1 rounded-full border border-strawberry">
-          <button type="button" id="auth-tab-login" onclick="window.setAuthMode('login')" class="py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm">
-            Masuk
-          </button>
-          <button type="button" id="auth-tab-register" onclick="window.setAuthMode('register')" class="py-2 rounded-full text-xs font-bold text-berry-600">
-            Daftar Akun
-          </button>
+          <button type="button" id="auth-tab-login" onclick="window.setAuthMode('login')" class="py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm">Masuk</button>
+          <button type="button" id="auth-tab-register" onclick="window.setAuthMode('register')" class="py-2 rounded-full text-xs font-bold text-berry-600">Daftar Akun</button>
         </div>
-
         <form onsubmit="window.submitEmailAuth(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
@@ -537,20 +480,13 @@
             <input id="auth-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl focus:outline-none focus:border-berry-500" />
           </div>
           <p id="auth-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 leading-relaxed"></p>
-          <button type="submit" id="auth-submit-btn" class="kawaii-btn w-full py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 text-white text-sm font-bold shadow-md">
-            Masuk sebagai Admin ✨
-          </button>
+          <button type="submit" id="auth-submit-btn" class="kawaii-btn w-full py-3 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 text-white text-sm font-bold shadow-md">Masuk sebagai Admin ✨</button>
         </form>
-        <p class="text-[11px] font-semibold text-slate-400 text-center leading-relaxed">
-          Akun pertama yang login saat daftar admin masih kosong otomatis menjadi <b>Owner</b>. Admin lain harus ditambahkan oleh Owner/Admin.
-        </p>
       </div>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 5: ADMIN PANEL (KELOLA ADMIN, SETTINGS, LOG) (z-[70])
-  ================================================================== -->
+  <!-- MODAL 5: ADMIN PANEL (z-[70]) -->
   <div id="admin-panel-modal" class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="animate-pop bg-white border-t-4 sm:border-2 border-purple-200 rounded-t-[2rem] sm:rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-gradient-to-r from-lavender via-white to-milk border-b-2 border-purple-200 flex items-center justify-between gap-2">
@@ -560,22 +496,12 @@
         </div>
         <button type="button" onclick="window.closeSubModal('admin-panel-modal')" class="w-9 h-9 rounded-full bg-white border-2 border-purple-200 text-slate-500 font-bold">✕</button>
       </div>
-
-      <!-- Tabs -->
       <div class="px-5 pt-3 flex items-center gap-2 border-b border-purple-100 bg-white overflow-x-auto no-scrollbar">
-        <button type="button" id="ap-tab-admins" onclick="window.switchAdminTab('admins')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-purple-600 text-purple-800">
-          👥 Kelola Admin
-        </button>
-        <button type="button" id="ap-tab-settings" onclick="window.switchAdminTab('settings')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500">
-          ⚙️ Settings
-        </button>
-        <button type="button" id="ap-tab-log" onclick="window.switchAdminTab('log')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500">
-          🕒 Log Aktivitas
-        </button>
+        <button type="button" id="ap-tab-admins" onclick="window.switchAdminTab('admins')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-purple-600 text-purple-800">👥 Kelola Admin</button>
+        <button type="button" id="ap-tab-settings" onclick="window.switchAdminTab('settings')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500">⚙️ Settings</button>
+        <button type="button" id="ap-tab-log" onclick="window.switchAdminTab('log')" class="whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500">🕒 Log Aktivitas</button>
       </div>
-
       <div class="p-5 overflow-y-auto cute-scroll flex-grow">
-        <!-- TAB 1: KELOLA ADMIN -->
         <div id="ap-pane-admins" class="space-y-4">
           <form onsubmit="window.addAdminEmail(event)" class="bg-lavender/50 border-2 border-purple-200 rounded-2xl p-4 space-y-3">
             <p class="font-heading text-sm font-bold text-purple-800">+ Tambah Admin Baru</p>
@@ -586,70 +512,35 @@
                 <option value="owner">owner</option>
               </select>
             </div>
-            <button type="submit" class="kawaii-btn px-5 py-2 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
-              Tambahkan ke Daftar Admin
-            </button>
+            <button type="submit" class="kawaii-btn px-5 py-2 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">Tambahkan ke Daftar Admin</button>
           </form>
-
-          <div>
-            <p class="text-xs font-bold text-slate-500 mb-2">Daftar Admin Terdaftar:</p>
-            <div id="admins-list" class="space-y-2"></div>
-          </div>
+          <div id="admins-list" class="space-y-2"></div>
         </div>
-
-        <!-- TAB 2: SETTINGS -->
         <div id="ap-pane-settings" class="hidden space-y-4">
           <form onsubmit="window.saveSettings(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold mb-1">Nama Toko</label>
-              <input id="set-name" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Tagline</label>
-              <input id="set-tagline" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Nomor WhatsApp Owner (format 628...)</label>
-              <input id="set-wa" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-            </div>
+            <div><label class="block text-xs font-bold mb-1">Nama Toko</label><input id="set-name" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
+            <div><label class="block text-xs font-bold mb-1">Tagline</label><input id="set-tagline" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
+            <div><label class="block text-xs font-bold mb-1">Nomor WhatsApp Owner</label><input id="set-wa" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-bold mb-1">Nomor DANA</label>
-                <input id="set-dana-num" type="text" required class="w-full px-3 py-2 text-xs font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">A/N DANA</label>
-                <input id="set-dana-name" type="text" required class="w-full px-3 py-2 text-xs font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-              </div>
+              <div><label class="block text-xs font-bold mb-1">Nomor DANA</label><input id="set-dana-num" type="text" required class="w-full px-3 py-2 text-xs font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
+              <div><label class="block text-xs font-bold mb-1">A/N DANA</label><input id="set-dana-name" type="text" required class="w-full px-3 py-2 text-xs font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
             </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Label A/N QRIS</label>
-              <input id="set-qris-name" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-            </div>
-            <button type="submit" class="kawaii-btn px-5 py-2.5 rounded-full bg-berry-500 text-white text-xs font-bold shadow-sm">
-              Simpan Settings ke Cloud
-            </button>
+            <div><label class="block text-xs font-bold mb-1">Label A/N QRIS</label><input id="set-qris-name" type="text" required class="w-full px-3.5 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
+            <button type="submit" class="kawaii-btn px-5 py-2.5 rounded-full bg-berry-500 text-white text-xs font-bold shadow-sm">Simpan Settings</button>
           </form>
         </div>
-
-        <!-- TAB 3: LOG AKTIVITAS -->
         <div id="ap-pane-log" class="hidden space-y-3">
           <div class="bg-butter border-2 border-amber-200 rounded-2xl p-4">
             <p class="font-heading text-sm font-bold text-amber-900 mb-1">Perubahan Terakhir</p>
             <p id="log-detail-by" class="text-xs font-bold text-slate-700">Diedit oleh: -</p>
             <p id="log-detail-at" class="text-xs font-semibold text-slate-500 mt-0.5">Waktu: -</p>
           </div>
-          <p class="text-[11px] font-semibold text-slate-400">
-            Setiap kali admin mengubah produk, varian harga, atau pengaturan toko, email editor &amp; waktu perubahan akan otomatis tercatat di Cloud Firestore.
-          </p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 6: PRODUCT FORM (ADMIN) (z-[80])
-  ================================================================== -->
+  <!-- MODAL 6 & 7: PRODUCT & VARIANT FORMS -->
   <div id="product-form-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="animate-pop bg-white border-2 border-strawberry rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-milk border-b-2 border-strawberry flex items-center justify-between">
@@ -659,44 +550,22 @@
       <form onsubmit="window.saveProduct(event)" class="p-5 space-y-3">
         <input type="hidden" id="pf-id" />
         <div class="grid grid-cols-4 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">Emoji</label>
-            <input id="pf-emoji" type="text" required maxlength="4" class="w-full px-2 py-2 text-center text-xl bg-milk/50 border-2 border-strawberry rounded-xl" />
-          </div>
-          <div class="col-span-3">
-            <label class="block text-xs font-bold mb-1">Nama Produk</label>
-            <input id="pf-name" type="text" required class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Emoji</label><input id="pf-emoji" type="text" required maxlength="4" class="w-full px-2 py-2 text-center text-xl bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
+          <div class="col-span-3"><label class="block text-xs font-bold mb-1">Nama Produk</label><input id="pf-name" type="text" required class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold mb-1">Kategori</label>
-            <select id="pf-category" class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl">
-              <option value="APK Premium">APK Premium</option>
-              <option value="Game Top-Up">Game Top-Up</option>
-              <option value="Layanan Lain">Layanan Lain</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Badge</label>
-            <input id="pf-badge" type="text" placeholder="Best Seller" class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Kategori</label><select id="pf-category" class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl"><option value="APK Premium">APK Premium</option><option value="Game Top-Up">Game Top-Up</option><option value="Layanan Lain">Layanan Lain</option></select></div>
+          <div><label class="block text-xs font-bold mb-1">Badge</label><input id="pf-badge" type="text" class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Deskripsi</label>
-          <input id="pf-desc" type="text" required class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" />
-        </div>
+        <div><label class="block text-xs font-bold mb-1">Deskripsi</label><input id="pf-desc" type="text" required class="w-full px-3 py-2 text-sm font-semibold bg-milk/50 border-2 border-strawberry rounded-xl" /></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="window.closeSubModal('product-form-modal')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-full bg-berry-500 text-white text-xs font-bold">Simpan ke Cloud</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-berry-500 text-white text-xs font-bold">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- =================================================================
-       MODAL 7: VARIANT FORM (ADMIN) (z-[85])
-  ================================================================== -->
   <div id="variant-form-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="animate-pop bg-white border-2 border-purple-200 rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 bg-lavender border-b-2 border-purple-200 flex items-center justify-between">
@@ -705,21 +574,12 @@
       </div>
       <form onsubmit="window.saveVariant(event)" class="p-5 space-y-3">
         <input type="hidden" id="vf-idx" />
-        <div>
-          <label class="block text-xs font-bold mb-1">Nama Varian / Nominal</label>
-          <input id="vf-label" type="text" required placeholder="Contoh: 1000 DM" class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Harga (Rp)</label>
-          <input id="vf-price" type="number" required min="0" class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Tag (Opsional)</label>
-          <input id="vf-tag" type="text" placeholder="Populer" class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" />
-        </div>
+        <div><label class="block text-xs font-bold mb-1">Nama Varian</label><input id="vf-label" type="text" required class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" /></div>
+        <div><label class="block text-xs font-bold mb-1">Harga (Rp)</label><input id="vf-price" type="number" required min="0" class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" /></div>
+        <div><label class="block text-xs font-bold mb-1">Tag</label><input id="vf-tag" type="text" class="w-full px-3 py-2 text-sm font-semibold bg-lavender/30 border-2 border-purple-200 rounded-xl" /></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="window.closeSubModal('variant-form-modal')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-full bg-purple-600 text-white text-xs font-bold">Simpan ke Cloud</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-purple-600 text-white text-xs font-bold">Simpan</button>
         </div>
       </form>
     </div>
@@ -735,34 +595,72 @@
         </div>
         <button type="button" onclick="window.closeSubModal('music-modal')" class="w-8 h-8 rounded-full bg-white border-2 border-strawberry text-slate-500 font-bold shrink-0">✕</button>
       </div>
-
       <div class="p-4 space-y-3 overflow-y-auto cute-scroll flex-grow">
         <form onsubmit="window.searchMusic(event)" class="flex gap-2">
-          <input
-            id="music-search-input"
-            type="text"
-            placeholder="Ketik judul lagu / artis (contoh: anime, lo-fi)..."
-            class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-milk/60 border-2 border-strawberry rounded-full focus:outline-none focus:border-berry-400"
-          />
-          <button type="submit" class="kawaii-btn px-4 py-2 rounded-full bg-berry-500 hover:bg-berry-600 text-white text-xs font-bold shrink-0">
-            Cari
-          </button>
+          <input id="music-search-input" type="text" placeholder="Ketik judul lagu / artis (contoh: anime, lo-fi)..." class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-milk/60 border-2 border-strawberry rounded-full focus:outline-none focus:border-berry-400" />
+          <button type="submit" class="kawaii-btn px-4 py-2 rounded-full bg-berry-500 hover:bg-berry-600 text-white text-xs font-bold shrink-0">Cari</button>
         </form>
-
         <div class="flex items-center gap-2">
-          <button type="button" onclick="window.playRandomTrack()" class="kawaii-btn flex-1 py-2 rounded-full bg-lavender hover:bg-purple-200/70 text-purple-800 border-2 border-purple-200 text-xs font-bold">
-            🎲 Acak Lagu
-          </button>
-          <button type="button" id="btn-music-playpause" onclick="window.toggleMusicPlay()" class="kawaii-btn flex-1 py-2 rounded-full bg-butter hover:bg-amber-100 text-amber-800 border-2 border-amber-200 text-xs font-bold">
-            ▶️ Play
-          </button>
+          <button type="button" onclick="window.playRandomTrack()" class="kawaii-btn flex-1 py-2 rounded-full bg-lavender hover:bg-purple-200/70 text-purple-800 border-2 border-purple-200 text-xs font-bold">🎲 Acak Lagu</button>
+          <button type="button" id="btn-music-playpause" onclick="window.toggleMusicPlay()" class="kawaii-btn flex-1 py-2 rounded-full bg-butter hover:bg-amber-100 text-amber-800 border-2 border-amber-200 text-xs font-bold">▶️ Play</button>
         </div>
-
-        <p id="music-status" class="text-[11px] font-semibold text-slate-400 text-center">
-          Ketik judul lagu lalu klik Cari (preview ~30 detik dari iTunes).
-        </p>
-
+        <p id="music-status" class="text-[11px] font-semibold text-slate-400 text-center">Ketik judul lagu lalu klik Cari (preview ~30 detik dari iTunes).</p>
         <div id="music-results" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: KALKULATOR TOP-UP (z-[89]) -->
+  <div id="topup-calc-modal" class="fixed inset-0 z-[89] hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="animate-pop bg-white border-2 border-strawberry rounded-3xl w-full max-w-md max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-milk via-butter to-lavender border-b-2 border-strawberry flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-heading text-base font-bold text-berry-600">🧮 Kalkulator Top-Up</h3>
+          <p class="text-[11px] font-semibold text-slate-500">Hitung cepat nominal game &amp; kirim ke Payment Hub</p>
+        </div>
+        <button type="button" onclick="window.closeSubModal('topup-calc-modal')" class="w-8 h-8 rounded-full bg-white border-2 border-strawberry text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto cute-scroll flex-grow text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Pilih Game</label>
+          <select id="calc-game-select" onchange="window.onCalcGameChange()" class="w-full px-3 py-2 rounded-xl bg-milk/60 border-2 border-strawberry font-bold text-slate-700"></select>
+        </div>
+        <div id="calc-server-wrap" class="hidden">
+          <label class="block font-bold text-purple-800 mb-1">Server</label>
+          <select id="calc-server-select" onchange="window.recalcTopup()" class="w-full px-3 py-2 rounded-xl bg-lavender/40 border-2 border-purple-200 font-bold text-slate-700"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Pilih Nominal / Varian</label>
+          <select id="calc-variant-select" onchange="window.recalcTopup()" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-strawberry font-bold text-slate-700"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Jumlah Paket</label>
+            <input id="calc-qty" type="number" min="1" value="1" oninput="window.recalcTopup()" class="w-full px-3 py-2 rounded-xl bg-milk/50 border-2 border-strawberry font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Fee Admin / Diskon (Rp)</label>
+            <input id="calc-fee" type="number" value="0" oninput="window.recalcTopup()" placeholder="-1000 atau 500" class="w-full px-3 py-2 rounded-xl bg-milk/50 border-2 border-strawberry font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">User ID / Zone ID / Username</label>
+          <input id="calc-uid" type="text" placeholder="Contoh: 12345678 (2109)" class="w-full px-3 py-2 rounded-xl bg-butter/60 border-2 border-amber-200 font-semibold" />
+        </div>
+        <div class="bg-milk border-2 border-strawberry rounded-2xl p-3 space-y-1">
+          <div class="flex justify-between font-semibold text-slate-600">
+            <span>Subtotal</span>
+            <span id="calc-subtotal">Rp0</span>
+          </div>
+          <div class="flex justify-between font-bold text-berry-600 text-sm pt-1 border-t border-strawberry/70">
+            <span>Total Bayar</span>
+            <span id="calc-total">Rp0</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-3.5 bg-white border-t-2 border-strawberry flex gap-2">
+        <button type="button" onclick="window.addCalcToBag()" class="kawaii-btn flex-1 py-2.5 rounded-full bg-milk text-berry-600 border-2 border-strawberry text-xs font-bold">🛍️ Ke Bag</button>
+        <button type="button" onclick="window.payCalcNow()" class="kawaii-btn flex-1 py-2.5 rounded-full bg-gradient-to-r from-berry-500 to-purple-500 text-white text-xs font-bold shadow-md">💳 Bayar Sekarang</button>
       </div>
     </div>
   </div>
@@ -774,17 +672,11 @@
     </div>
   </div>
 
-  <!-- FIREBASE AUTH (EMAIL/PASSWORD) & FIRESTORE REAL-TIME MODULE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
+      getAuth, signInAnonymously, signInWithCustomToken,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
@@ -802,318 +694,68 @@
     };
 
     const DEFAULT_PRODUCTS = [
-      {
-        id: 'mlbb',
-        order: 1,
-        emoji: '💎',
-        name: 'MLBB Diamonds',
-        category: 'Game Top-Up',
-        badge: 'Terlaris',
-        description: 'Diamond 5 DM - 2010 DM, Starlight & WDP. Tersedia pilihan server.',
-        noteLabel: 'ID Game & Zone ID (Contoh: 12345678 (2109))',
-        servers: ['Indonesia', 'Brazil', 'Malaysia', 'Philippines', 'Global'],
-        variants: [
-          { label: '5 DM', price: 1800 },
-          { label: '10 DM', price: 3200 },
-          { label: '12 DM', price: 3800 },
-          { label: '28 DM', price: 8200 },
-          { label: '44 DM', price: 12500 },
-          { label: '59 DM', price: 16500 },
-          { label: '85 DM', price: 23000, tag: 'Populer' },
-          { label: '170 DM', price: 45000 },
-          { label: '240 DM', price: 63000 },
-          { label: '296 DM', price: 77500 },
-          { label: '408 DM', price: 106000 },
-          { label: '568 DM', price: 146000, tag: 'Best' },
-          { label: '712 DM', price: 183000 },
-          { label: '875 DM', price: 224000 },
-          { label: '1000 DM', price: 256000, tag: 'Hemat' },
-          { label: '1412 DM', price: 358000 },
-          { label: '2010 DM', price: 505000 },
-          { label: 'Starlight Member', price: 42000, tag: 'Favorit' },
-          { label: 'Weekly Diamond Pass (WDP)', price: 27500, tag: 'Hot' }
-        ]
-      },
-      {
-        id: 'genshin',
-        order: 2,
-        emoji: '🌟',
-        name: 'Genshin Impact',
-        category: 'Game Top-Up',
-        badge: 'Resmi',
-        description: 'Genesis Crystals 60 GC - 6480 GC & Blessing of the Welkin Moon.',
-        noteLabel: 'UID & Server (Asia / America / Europe)',
-        variants: [
-          { label: '60 GC', price: 14000 },
-          { label: '300+30 GC', price: 68000 },
-          { label: '980+110 GC', price: 215000, tag: 'Populer' },
-          { label: '1980+260 GC', price: 425000 },
-          { label: '3280+600 GC', price: 695000 },
-          { label: '6480 GC', price: 1380000, tag: 'Sultan' },
-          { label: 'Welkin Moon', price: 68000, tag: 'Best' }
-        ]
-      },
-      {
-        id: 'ff',
-        order: 3,
-        emoji: '🔥',
-        name: 'Free Fire',
-        category: 'Game Top-Up',
-        badge: 'Kilat',
-        description: 'Diamond Free Fire lengkap mulai 5 DM sampai 2010 DM.',
-        noteLabel: 'Player ID Free Fire',
-        variants: [
-          { label: '5 DM', price: 1200 },
-          { label: '12 DM', price: 2400 },
-          { label: '50 DM', price: 7800 },
-          { label: '70 DM', price: 10500, tag: 'Populer' },
-          { label: '140 DM', price: 20500 },
-          { label: '355 DM', price: 49500, tag: 'Best' },
-          { label: '720 DM', price: 98000 },
-          { label: '1000 DM', price: 136000 },
-          { label: '1450 DM', price: 195000 },
-          { label: '2010 DM', price: 272000 }
-        ]
-      },
-      {
-        id: 'robux',
-        order: 4,
-        emoji: '🧱',
-        name: 'Robux',
-        category: 'Game Top-Up',
-        badge: 'Murah',
-        description: 'Robux 80 R$ sampai 1000 R$ / Vilog proses aman & cepat.',
-        noteLabel: 'Username Roblox',
-        variants: [
-          { label: '80 R$', price: 15000 },
-          { label: '160 R$', price: 29000 },
-          { label: '400 R$', price: 72000, tag: 'Populer' },
-          { label: '500 R$', price: 89000 },
-          { label: '800 R$', price: 142000 },
-          { label: '1000 R$', price: 175000, tag: 'Best' },
-          { label: 'Vilog (Request)', price: 25000 }
-        ]
-      },
-      {
-        id: 'am',
-        order: 5,
-        emoji: '🦋',
-        name: 'Alight Motion Pro',
-        category: 'APK Premium',
-        badge: 'Best Seller',
-        description: '1 Tahun Sharing & Private tanpa watermark, full efek & ekspor HD.',
-        noteLabel: 'Email / Perangkat (Android / iOS)',
-        variants: [
-          { label: '1 Tahun Sharing', price: 12000, tag: 'Populer' },
-          { label: '1 Tahun Private', price: 18000, tag: 'Best' }
-        ]
-      },
-      {
-        id: 'capcut',
-        order: 6,
-        emoji: '🎬',
-        name: 'CapCut Pro',
-        category: 'APK Premium',
-        badge: 'Favorit',
-        description: 'Unlock semua template Pro, efek AI & transisi premium.',
-        noteLabel: 'Perangkat (HP / Laptop)',
-        variants: [
-          { label: '1 Bulan', price: 15000, tag: 'Populer' },
-          { label: '6 Bulan', price: 65000 },
-          { label: '1 Tahun', price: 120000, tag: 'Hemat' }
-        ]
-      },
-      {
-        id: 'netflix',
-        order: 7,
-        emoji: '🍿',
-        name: 'Netflix Premium',
-        category: 'APK Premium',
-        badge: '4K UHD',
-        description: 'Streaming film & series 4K UHD, anti hold & bergaransi.',
-        noteLabel: 'Perangkat Nonton (HP / TV / Laptop)',
-        variants: [
-          { label: '1P1U (1 Bulan)', price: 32000, tag: 'Best' },
-          { label: '1P2U (1 Bulan)', price: 22000, tag: 'Hemat' },
-          { label: 'Semi Private (1 Bulan)', price: 42000 }
-        ]
-      },
-      {
-        id: 'spotify',
-        order: 8,
-        emoji: '🎧',
-        name: 'Spotify Premium',
-        category: 'APK Premium',
-        badge: 'No Ads',
-        description: 'Dengerin musik tanpa iklan, audio jernih & download offline.',
-        noteLabel: 'Email Akun Spotify',
-        variants: [
-          { label: '1 Bulan', price: 16000, tag: 'Populer' },
-          { label: '3 Bulan', price: 42000 },
-          { label: '1 Tahun', price: 120000, tag: 'Hemat' }
-        ]
-      },
-      {
-        id: 'youtube',
-        order: 9,
-        emoji: '▶️',
-        name: 'YouTube Premium',
-        category: 'APK Premium',
-        badge: 'Lancar',
-        description: 'YouTube & YT Music bebas iklan, bisa putar di background.',
-        noteLabel: 'Email Google untuk invite',
-        variants: [
-          { label: '1 Bulan', price: 12000, tag: 'Populer' },
-          { label: '3 Bulan', price: 32000, tag: 'Hemat' }
-        ]
-      },
-      {
-        id: 'canva',
-        order: 10,
-        emoji: '🎨',
-        name: 'Canva Pro',
-        category: 'APK Premium',
-        badge: 'Cuan',
-        description: 'Invite email pribadi, elemen Pro & Magic Resize.',
-        noteLabel: 'Email Canva Kamu',
-        variants: [
-          { label: '1 Bulan', price: 5000 },
-          { label: '1 Tahun', price: 22000, tag: 'Populer' },
-          { label: 'Lifetime', price: 35000, tag: 'Best' }
-        ]
-      },
-      {
-        id: 'streaming',
-        order: 11,
-        emoji: '📺',
-        name: 'Vidio / Viu / WeTV / Disney+',
-        category: 'APK Premium',
-        badge: 'Lengkap',
-        description: 'Paket streaming favorit harian, bulanan & tahunan.',
-        noteLabel: 'Aplikasi & Perangkat',
-        variants: [
-          { label: 'Viu Sharing 1 Bulan', price: 5000 },
-          { label: 'WeTV Sharing 1 Bulan', price: 10000 },
-          { label: 'Vidio Platinum 1 Bulan', price: 25000, tag: 'Populer' },
-          { label: 'Disney+ Sharing 1 Bulan', price: 35000, tag: 'Best' }
-        ]
-      },
-      {
-        id: 'paidedit',
-        order: 12,
-        emoji: '🎀',
-        name: 'Paid Edit',
-        category: 'Layanan Lain',
-        badge: 'Cute',
-        description: 'Jasa edit foto aesthetic, jedag-jedug, banner & poster pricelist.',
-        noteLabel: 'Konsep / Tema Warna / Request',
-        variants: [
-          { label: 'Simple', price: 8000 },
-          { label: 'Aesthetic', price: 15000, tag: 'Populer' },
-          { label: 'Complex', price: 25000, tag: 'Best' }
-        ]
-      }
+      { id: 'mlbb', order: 1, emoji: '💎', name: 'MLBB Diamonds', category: 'Game Top-Up', badge: 'Terlaris', description: 'Diamond 5 DM - 2010 DM, Starlight & WDP. Tersedia pilihan server.', noteLabel: 'ID Game & Zone ID', servers: ['Indonesia', 'Brazil', 'Malaysia', 'Philippines', 'Global'], variants: [{ label: '5 DM', price: 1800 }, { label: '85 DM', price: 23000, tag: 'Populer' }, { label: 'Weekly Diamond Pass (WDP)', price: 27500, tag: 'Hot' }] },
+      { id: 'genshin', order: 2, emoji: '🌟', name: 'Genshin Impact', category: 'Game Top-Up', badge: 'Resmi', description: 'Genesis Crystals 60 GC - 6480 GC & Blessing of the Welkin Moon.', noteLabel: 'UID & Server', variants: [{ label: '60 GC', price: 14000 }, { label: 'Welkin Moon', price: 68000, tag: 'Best' }] },
+      { id: 'ff', order: 3, emoji: '🔥', name: 'Free Fire', category: 'Game Top-Up', badge: 'Kilat', description: 'Diamond Free Fire lengkap mulai 5 DM sampai 2010 DM.', noteLabel: 'Player ID Free Fire', variants: [{ label: '5 DM', price: 1200 }, { label: '70 DM', price: 10500, tag: 'Populer' }] },
+      { id: 'robux', order: 4, emoji: '🧱', name: 'Robux', category: 'Game Top-Up', badge: 'Murah', description: 'Robux 80 R$ sampai 1000 R$ / Vilog proses aman & cepat.', noteLabel: 'Username Roblox', variants: [{ label: '80 R$', price: 15000 }, { label: '400 R$', price: 72000, tag: 'Populer' }] },
+      { id: 'am', order: 5, emoji: '🦋', name: 'Alight Motion Pro', category: 'APK Premium', badge: 'Best Seller', description: '1 Tahun Sharing & Private tanpa watermark, full efek & ekspor HD.', noteLabel: 'Email / Perangkat', variants: [{ label: '1 Tahun Sharing', price: 12000, tag: 'Populer' }, { label: '1 Tahun Private', price: 18000, tag: 'Best' }] },
+      { id: 'capcut', order: 6, emoji: '🎬', name: 'CapCut Pro', category: 'APK Premium', badge: 'Favorit', description: 'Unlock semua template Pro, efek AI & transisi premium.', noteLabel: 'Perangkat', variants: [{ label: '1 Bulan', price: 15000, tag: 'Populer' }, { label: '1 Tahun', price: 120000, tag: 'Hemat' }] },
+      { id: 'netflix', order: 7, emoji: '🍿', name: 'Netflix Premium', category: 'APK Premium', badge: '4K UHD', description: 'Streaming film & series 4K UHD, anti hold & bergaransi.', noteLabel: 'Perangkat Nonton', variants: [{ label: '1P1U (1 Bulan)', price: 32000, tag: 'Best' }] },
+      { id: 'spotify', order: 8, emoji: '🎧', name: 'Spotify Premium', category: 'APK Premium', badge: 'No Ads', description: 'Dengerin musik tanpa iklan, audio jernih & download offline.', noteLabel: 'Email Akun Spotify', variants: [{ label: '1 Bulan', price: 16000, tag: 'Populer' }] },
+      { id: 'youtube', order: 9, emoji: '▶️', name: 'YouTube Premium', category: 'APK Premium', badge: 'Lancar', description: 'YouTube & YT Music bebas iklan, bisa putar di background.', noteLabel: 'Email Google', variants: [{ label: '1 Bulan', price: 12000, tag: 'Populer' }] },
+      { id: 'canva', order: 10, emoji: '🎨', name: 'Canva Pro', category: 'APK Premium', badge: 'Cuan', description: 'Invite email pribadi, elemen Pro & Magic Resize.', noteLabel: 'Email Canva', variants: [{ label: '1 Tahun', price: 22000, tag: 'Populer' }] },
+      { id: 'streaming', order: 11, emoji: '📺', name: 'Vidio / Viu / WeTV / Disney+', category: 'APK Premium', badge: 'Lengkap', description: 'Paket streaming favorit harian, bulanan & tahunan.', noteLabel: 'Aplikasi & Perangkat', variants: [{ label: 'Viu Sharing 1 Bulan', price: 5000 }, { label: 'Disney+ Sharing 1 Bulan', price: 35000, tag: 'Best' }] },
+      { id: 'paidedit', order: 12, emoji: '🎀', name: 'Paid Edit', category: 'Layanan Lain', badge: 'Cute', description: 'Jasa edit foto aesthetic, jedag-jedug, banner & poster pricelist.', noteLabel: 'Konsep / Request', variants: [{ label: 'Simple', price: 8000 }, { label: 'Aesthetic', price: 15000, tag: 'Populer' }] }
     ];
 
     const CATEGORIES = ['Semua', 'APK Premium', 'Game Top-Up', 'Layanan Lain'];
-
     const state = {
-      config: { ...DEFAULT_CONFIG },
-      products: [...DEFAULT_PRODUCTS],
-      admins: [],
-      bag: [],
-      checkout: { items: [], note: '', total: 0 },
-      category: 'Semua',
-      search: '',
-      sfxOn: true,
-      audioCtx: null,
-      authMode: 'login',
-      auth: null,
-      db: null,
-      user: null,
-      currentAdmin: null,
-      editMode: false,
-      activeProductId: null,
-      activeServer: '',
-      selectedVariantIdx: 0,
-      selectedPaymentMethod: 'DANA',
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
-      seededConfig: false,
-      seededProducts: false
+      config: { ...DEFAULT_CONFIG }, products: [...DEFAULT_PRODUCTS], admins: [], bag: [],
+      checkout: { items: [], note: '', total: 0 }, category: 'Semua', search: '', sfxOn: true,
+      audioCtx: null, authMode: 'login', auth: null, db: null, user: null, currentAdmin: null,
+      editMode: false, activeProductId: null, activeServer: '', selectedVariantIdx: 0,
+      selectedPaymentMethod: 'DANA', appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
+      cloudConnected: false
     };
 
-    // Helpers
-    function formatRp(n) {
-      return new Intl.NumberFormat('id-ID', {
-        style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
-      }).format(Number(n) || 0);
-    }
-
-    function formatTime(iso) {
-      if (!iso) return '-';
-      try {
-        return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-      } catch (e) {
-        return iso;
-      }
-    }
-
-    function emailToDocId(email) {
-      return String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-    }
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(n) || 0);
+    const formatTime = (iso) => { if (!iso) return '-'; try { return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; } };
+    const emailToDocId = (email) => String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
 
     function playSfx(freq = 660) {
       if (!state.sfxOn) return;
       try {
-        if (!state.audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          state.audioCtx = new AC();
-        }
+        if (!state.audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; state.audioCtx = new AC(); }
         if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-        const osc = state.audioCtx.createOscillator();
-        const gain = state.audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, state.audioCtx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.05, state.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.09);
-        osc.connect(gain);
-        gain.connect(state.audioCtx.destination);
-        osc.start();
-        osc.stop(state.audioCtx.currentTime + 0.09);
-      } catch (e) {}
+        const osc = state.audioCtx.createOscillator(); const gain = state.audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, state.audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 0.09);
+        osc.connect(gain); gain.connect(state.audioCtx.destination); osc.start(); osc.stop(state.audioCtx.currentTime + 0.09);
+      } catch {}
     }
 
     let toastTimer = null;
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      const txt = document.getElementById('toast-text');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.remove('-translate-y-12', 'opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('-translate-y-12', 'opacity-0'), 2800);
+      const el = document.getElementById('toast'); const txt = document.getElementById('toast-text');
+      if (!el || !txt) return; txt.textContent = msg; el.classList.remove('-translate-y-12', 'opacity-0');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('-translate-y-12', 'opacity-0'), 2800);
     }
 
     function copyText(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} document.body.removeChild(ta);
     }
 
     function closeAllModals() {
-      ['pricelist-modal', 'bag-drawer', 'payment-modal', 'auth-modal', 'admin-panel-modal', 'product-form-modal', 'variant-form-modal', 'music-modal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      ['pricelist-modal', 'bag-drawer', 'payment-modal', 'auth-modal', 'admin-panel-modal', 'product-form-modal', 'variant-form-modal', 'music-modal', 'topup-calc-modal'].forEach(id => {
+        const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
       });
     }
+    ['pricelist-modal', 'bag-drawer', 'payment-modal', 'music-modal', 'topup-calc-modal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', ev => { if (ev.target === el) closeAllModals(); });
+    });
+
     function closeSubModal(id) {
       const el = document.getElementById(id);
       if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
@@ -1146,54 +788,66 @@
       const clockEl = document.getElementById('profile-clock');
       const calEl = document.getElementById('profile-calendar');
       if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString('id-ID', {
-          hour: '2-digit', minute: '2-digit', second: '2-digit'
-        });
+        clockEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       }
       if (calEl) {
-        calEl.textContent = now.toLocaleDateString('id-ID', {
-          weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-        });
+        calEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
       }
     }
     updateProfileClockCalendar();
     setInterval(updateProfileClockCalendar, 1000);
 
-    // Renderers
+    // Core Renderers
     function renderHeader() {
       document.title = `${state.config.name} — Pricelist APK Premium & Payment Hub`;
-      document.getElementById('header-store-name').textContent = state.config.name;
-      document.getElementById('header-tagline').textContent = state.config.tagline;
-      document.getElementById('footer-copy').textContent = `© 2026 ${state.config.name} — Cute Payment Hub`;
-      document.getElementById('pay-store-name').textContent = state.config.name;
-      document.getElementById('pay-dana-number').textContent = state.config.danaNumber;
-      document.getElementById('pay-dana-name').textContent = `A/N ${state.config.danaName}`;
-      document.getElementById('pay-qris-name').textContent = `A/N ${state.config.qrisName}`;
+      const nameEl = document.getElementById('header-store-name');
+      if (nameEl) nameEl.textContent = state.config.name;
+      const tagEl = document.getElementById('header-tagline');
+      if (tagEl) tagEl.textContent = state.config.tagline;
+      const footEl = document.getElementById('footer-copy');
+      if (footEl) footEl.textContent = `© 2026 ${state.config.name} — Cute Payment Hub`;
+      const payStore = document.getElementById('pay-store-name');
+      if (payStore) payStore.textContent = state.config.name;
+      const payDanaNum = document.getElementById('pay-dana-number');
+      if (payDanaNum) payDanaNum.textContent = state.config.danaNumber;
+      const payDanaName = document.getElementById('pay-dana-name');
+      if (payDanaName) payDanaName.textContent = `A/N ${state.config.danaName}`;
+      const payQrisName = document.getElementById('pay-qris-name');
+      if (payQrisName) payQrisName.textContent = `A/N ${state.config.qrisName}`;
 
       const qty = state.bag.reduce((sum, it) => sum + (it.qty || 1), 0);
-      document.getElementById('header-bag-badge').textContent = String(qty);
+      const badge = document.getElementById('header-bag-badge');
+      if (badge) badge.textContent = String(qty);
+
+      const syncPill = document.getElementById('cloud-sync-pill');
+      if (syncPill) syncPill.textContent = state.cloudConnected ? '☁️ Live Sync' : '☁️ Preview Mode';
 
       const logText = state.config.lastEditedBy
         ? `Terakhir diedit oleh ${state.config.lastEditedBy} • ${formatTime(state.config.updatedAt)}`
         : 'Log Aktivitas: belum ada perubahan';
-      document.getElementById('panel-activity-log').textContent = logText;
-      document.getElementById('log-detail-by').textContent = `Diedit oleh: ${state.config.lastEditedBy || '-'}`;
-      document.getElementById('log-detail-at').textContent = `Waktu: ${formatTime(state.config.updatedAt)}`;
+      const panelLog = document.getElementById('panel-activity-log');
+      if (panelLog) panelLog.textContent = logText;
+      const logBy = document.getElementById('log-detail-by');
+      if (logBy) logBy.textContent = `Diedit oleh: ${state.config.lastEditedBy || '-'}`;
+      const logAt = document.getElementById('log-detail-at');
+      if (logAt) logAt.textContent = `Waktu: ${formatTime(state.config.updatedAt)}`;
     }
 
     function renderAdminUI() {
       const isAdmin = !!state.currentAdmin;
-      document.getElementById('admin-ribbon').classList.toggle('hidden', !isAdmin);
-      document.getElementById('admin-btn-icon').textContent = isAdmin ? '👑' : '🔐';
-      document.getElementById('admin-btn-label').textContent = isAdmin ? 'Panel' : 'Admin';
-
+      document.getElementById('admin-ribbon')?.classList.toggle('hidden', !isAdmin);
+      const iconEl = document.getElementById('admin-btn-icon');
+      const labelEl = document.getElementById('admin-btn-label');
+      if (iconEl) iconEl.textContent = isAdmin ? '👑' : '🔐';
+      if (labelEl) labelEl.textContent = isAdmin ? 'Panel' : 'Admin';
       if (isAdmin) {
-        document.getElementById('ribbon-admin-email').textContent = state.currentAdmin.email;
-        document.getElementById('ribbon-admin-role').textContent = state.currentAdmin.role;
+        const em = document.getElementById('ribbon-admin-email');
+        const rl = document.getElementById('ribbon-admin-role');
+        if (em) em.textContent = state.currentAdmin.email;
+        if (rl) rl.textContent = state.currentAdmin.role;
       } else {
         state.editMode = false;
       }
-
       const editBtn = document.getElementById('btn-ribbon-edit');
       if (editBtn) {
         editBtn.textContent = state.editMode ? '✏️ Mode Edit: On' : '✏️ Mode Edit: Off';
@@ -1201,10 +855,8 @@
           ? 'kawaii-btn px-3 py-1.5 rounded-full bg-amber-300 text-slate-900 text-xs font-bold shadow-sm'
           : 'kawaii-btn px-3 py-1.5 rounded-full bg-white text-berry-600 text-xs font-bold shadow-sm';
       }
-
-      document.getElementById('admin-add-product-wrap').classList.toggle('hidden', !(isAdmin && state.editMode));
-      document.getElementById('btn-add-variant').classList.toggle('hidden', !(isAdmin && state.editMode));
-
+      document.getElementById('admin-add-product-wrap')?.classList.toggle('hidden', !(isAdmin && state.editMode));
+      document.getElementById('btn-add-variant')?.classList.toggle('hidden', !(isAdmin && state.editMode));
       renderAdminsList();
       renderCatalog();
       if (state.activeProductId) renderVariantsForActiveProduct();
@@ -1223,27 +875,16 @@
         const removeBtn = (isSelf && a.role === 'owner')
           ? `<span class="text-[10px] font-bold text-slate-400 px-2">Akun Anda</span>`
           : `<button type="button" onclick="window.removeAdminEmail('${a.email}')" class="px-3 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 text-[11px] font-bold">Hapus</button>`;
-        return `
-          <div class="bg-white border-2 border-purple-100 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${a.email}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleCls}">${a.role}</span>
-              </div>
-              <p class="text-[10px] font-semibold text-slate-400">Ditambahkan: ${formatTime(a.addedAt)}</p>
-            </div>
-            ${removeBtn}
-          </div>`;
+        return `<div class="bg-white border-2 border-purple-100 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${a.email}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleCls}">${a.role}</span></div><p class="text-[10px] font-semibold text-slate-400">Ditambahkan: ${formatTime(a.addedAt)}</p></div>${removeBtn}</div>`;
       }).join('');
     }
 
     function renderCategories() {
       const wrap = document.getElementById('category-tabs');
+      if (!wrap) return;
       wrap.innerHTML = CATEGORIES.map(cat => {
         const active = state.category === cat;
-        const cls = active
-          ? 'bg-berry-500 text-white border-berry-500 shadow-md shadow-pink-200'
-          : 'bg-white/90 text-slate-600 border-strawberry hover:bg-milk';
+        const cls = active ? 'bg-berry-500 text-white border-berry-500 shadow-md shadow-pink-200' : 'bg-white/90 text-slate-600 border-strawberry hover:bg-milk';
         return `<button type="button" onclick="window.setCategory('${cat}')" class="kawaii-btn whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-2 ${cls}">${cat}</button>`;
       }).join('');
     }
@@ -1253,6 +894,7 @@
       const empty = document.getElementById('empty-state');
       const loading = document.getElementById('loading-state');
       if (loading) loading.classList.add('hidden');
+      if (!grid || !empty) return;
 
       const q = state.search.toLowerCase();
       const filtered = state.products.filter(p => {
@@ -1263,44 +905,15 @@
           (p.variants || []).some(v => (v.label || '').toLowerCase().includes(q));
         return matchCat && matchSearch;
       });
-
-      if (!filtered.length) {
-        grid.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
+      if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
 
       const canEdit = !!(state.currentAdmin && state.editMode);
       grid.innerHTML = filtered.map(p => {
         const vars = p.variants || [];
         const minPrice = vars.length ? Math.min(...vars.map(v => Number(v.price) || 0)) : 0;
-        const adminHtml = canEdit ? `
-          <div class="mt-3 pt-2.5 border-t-2 border-dashed border-strawberry flex gap-1.5" onclick="event.stopPropagation()">
-            <button type="button" onclick="window.openProductForm('${p.id}')" class="flex-1 py-1.5 rounded-full bg-lavender text-purple-800 text-[11px] font-bold">Edit</button>
-            <button type="button" onclick="window.deleteProduct('${p.id}')" class="flex-1 py-1.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button>
-          </div>` : '';
-
-        return `
-          <div onclick="window.openProductModal('${p.id}')" class="kawaii-card cursor-pointer relative bg-white/95 border-2 border-strawberry hover:border-berry-400 rounded-3xl p-4 sm:p-5 flex flex-col shadow-sm">
-            ${p.badge ? `<span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-butter text-amber-900 border-2 border-white shadow-sm">${p.badge}</span>` : ''}
-            <div class="flex items-start gap-3 mb-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-milk border-2 border-strawberry flex items-center justify-center text-2xl shrink-0">${p.emoji || '✨'}</div>
-              <div class="min-w-0 flex-1">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-lavender text-purple-700 mb-0.5">${p.category}</span>
-                <h3 class="font-heading text-base font-bold text-slate-800 leading-snug">${p.name}</h3>
-              </div>
-            </div>
-            <p class="text-xs font-semibold text-slate-500 leading-relaxed mb-4 flex-grow">${p.description}</p>
-            <div class="flex items-end justify-between pt-3 border-t border-milk">
-              <div>
-                <span class="block text-[10px] font-bold text-slate-400">Mulai dari</span>
-                <span class="font-heading text-base font-bold text-berry-600">${formatRp(minPrice)}</span>
-              </div>
-              <span class="px-3 py-1.5 rounded-full bg-milk text-berry-600 border border-strawberry text-[11px] font-bold">${vars.length} Pilihan →</span>
-            </div>
-            ${adminHtml}
-          </div>`;
+        const adminHtml = canEdit ? `<div class="mt-3 pt-2.5 border-t-2 border-dashed border-strawberry flex gap-1.5" onclick="event.stopPropagation()"><button type="button" onclick="window.openProductForm('${p.id}')" class="flex-1 py-1.5 rounded-full bg-lavender text-purple-800 text-[11px] font-bold">Edit</button><button type="button" onclick="window.deleteProduct('${p.id}')" class="flex-1 py-1.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold">Hapus</button></div>` : '';
+        return `<div onclick="window.openProductModal('${p.id}')" class="kawaii-card cursor-pointer relative bg-white/95 border-2 border-strawberry hover:border-berry-400 rounded-3xl p-4 sm:p-5 flex flex-col shadow-sm">${p.badge ? `<span class="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-butter text-amber-900 border-2 border-white shadow-sm">${p.badge}</span>` : ''}<div class="flex items-start gap-3 mb-2.5"><div class="w-12 h-12 rounded-2xl bg-milk border-2 border-strawberry flex items-center justify-center text-2xl shrink-0">${p.emoji || '✨'}</div><div class="min-w-0 flex-1"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-lavender text-purple-700 mb-0.5">${p.category}</span><h3 class="font-heading text-base font-bold text-slate-800 leading-snug">${p.name}</h3></div></div><p class="text-xs font-semibold text-slate-500 leading-relaxed mb-4 flex-grow">${p.description}</p><div class="flex items-end justify-between pt-3 border-t border-milk"><div><span class="block text-[10px] font-bold text-slate-400">Mulai dari</span><span class="font-heading text-base font-bold text-berry-600">${formatRp(minPrice)}</span></div><span class="px-3 py-1.5 rounded-full bg-milk text-berry-600 border border-strawberry text-[11px] font-bold">${vars.length} Pilihan →</span></div>${adminHtml}</div>`;
       }).join('');
     }
 
@@ -1309,73 +922,38 @@
       if (!p) return;
       const vars = p.variants || [];
       document.getElementById('pl-variant-count').textContent = String(vars.length);
-
-      if (state.selectedVariantIdx === null || state.selectedVariantIdx >= vars.length) {
-        state.selectedVariantIdx = vars.length ? 0 : null;
-      }
-
+      if (state.selectedVariantIdx === null || state.selectedVariantIdx >= vars.length) state.selectedVariantIdx = vars.length ? 0 : null;
       const canEdit = !!(state.currentAdmin && state.editMode);
-      const grid = document.getElementById('pl-variants-grid');
-      grid.innerHTML = vars.map((v, idx) => {
+      document.getElementById('pl-variants-grid').innerHTML = vars.map((v, idx) => {
         const selected = state.selectedVariantIdx === idx;
-        const cls = selected
-          ? 'bg-milk border-berry-500 ring-2 ring-strawberry shadow-sm'
-          : 'bg-white border-strawberry hover:bg-milk/40';
+        const cls = selected ? 'bg-milk border-berry-500 ring-2 ring-strawberry shadow-sm' : 'bg-white border-strawberry hover:bg-milk/40';
         const editBtns = canEdit
-          ? `<div class="flex items-center gap-1" onclick="event.stopPropagation()">
-              <button type="button" onclick="window.openVariantForm(${idx})" class="px-2 py-1 rounded-lg bg-lavender text-purple-800 text-[10px] font-bold">Edit</button>
-              <button type="button" onclick="window.deleteVariant(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-600 text-[10px] font-bold">✕</button>
-            </div>`
+          ? `<div class="flex items-center gap-1" onclick="event.stopPropagation()"><button type="button" onclick="window.openVariantForm(${idx})" class="px-2 py-1 rounded-lg bg-lavender text-purple-800 text-[10px] font-bold">Edit</button><button type="button" onclick="window.deleteVariant(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-600 text-[10px] font-bold">✕</button></div>`
           : `<span class="w-5 h-5 rounded-full border-2 flex items-center justify-center text-[10px] font-bold ${selected ? 'bg-berry-500 border-berry-500 text-white' : 'border-strawberry text-transparent'}">✓</span>`;
-
-        return `
-          <div onclick="window.selectVariant(${idx})" class="kawaii-btn cursor-pointer rounded-2xl border-2 p-3 flex items-center justify-between gap-2 ${cls}">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs sm:text-sm font-bold text-slate-800">${v.label}</span>
-                ${v.tag ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-butter text-amber-900 border border-amber-200">${v.tag}</span>` : ''}
-              </div>
-              <span class="font-heading text-sm sm:text-base font-bold text-berry-600">${formatRp(v.price)}</span>
-            </div>
-            ${editBtns}
-          </div>`;
+        return `<div onclick="window.selectVariant(${idx})" class="kawaii-btn cursor-pointer rounded-2xl border-2 p-3 flex items-center justify-between gap-2 ${cls}"><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs sm:text-sm font-bold text-slate-800">${v.label}</span>${v.tag ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-butter text-amber-900 border border-amber-200">${v.tag}</span>` : ''}</div><span class="font-heading text-sm sm:text-base font-bold text-berry-600">${formatRp(v.price)}</span></div>${editBtns}</div>`;
       }).join('');
-
       const labelEl = document.getElementById('pl-selected-label');
       if (state.selectedVariantIdx !== null && vars[state.selectedVariantIdx]) {
         const sv = vars[state.selectedVariantIdx];
-        const srv = state.activeServer ? ` (${state.activeServer})` : '';
-        labelEl.textContent = `${sv.label}${srv} • ${formatRp(sv.price)}`;
-      } else {
-        labelEl.textContent = 'Belum ada varian';
-      }
+        labelEl.textContent = `${sv.label}${state.activeServer ? ` (${state.activeServer})` : ''} • ${formatRp(sv.price)}`;
+      } else { labelEl.textContent = 'Belum ada varian'; }
     }
 
     function renderBag() {
       const list = document.getElementById('bag-items-list');
       let total = 0;
-      if (!state.bag.length) {
-        list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm font-bold">Order Bag masih kosong 🥺<br><span class="text-xs font-semibold">Yuk pilih produk favoritmu!</span></div>`;
-      } else {
-        list.innerHTML = state.bag.map((it, idx) => {
-          total += it.price * it.qty;
-          return `
-            <div class="bg-milk/70 border-2 border-strawberry rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-[10px] font-bold text-slate-400 truncate">${it.emoji} ${it.productName}${it.server ? ` • ${it.server}` : ''}</p>
-                <p class="font-heading text-sm font-bold text-slate-800 truncate">${it.variantLabel}</p>
-                <p class="text-xs font-bold text-berry-600">${formatRp(it.price * it.qty)}</p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="window.updateBagQty(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-strawberry font-bold text-berry-600">-</button>
-                <span class="w-5 text-center text-xs font-bold">${it.qty}</span>
-                <button type="button" onclick="window.updateBagQty(${idx}, 1)" class="w-7 h-7 rounded-full bg-berry-500 font-bold text-white">+</button>
-                <button type="button" onclick="window.removeBagItem(${idx})" class="ml-1 w-7 h-7 rounded-full bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
-              </div>
-            </div>`;
-        }).join('');
+      if (list) {
+        if (!state.bag.length) {
+          list.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm font-bold">Order Bag masih kosong 🥺<br><span class="text-xs font-semibold">Yuk pilih produk favoritmu!</span></div>`;
+        } else {
+          list.innerHTML = state.bag.map((it, idx) => {
+            total += it.price * it.qty;
+            return `<div class="bg-milk/70 border-2 border-strawberry rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-bold text-slate-400 truncate">${it.emoji} ${it.productName}${it.server ? ` • ${it.server}` : ''}</p><p class="font-heading text-sm font-bold text-slate-800 truncate">${it.variantLabel}</p><p class="text-xs font-bold text-berry-600">${formatRp(it.price * it.qty)}</p></div><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="window.updateBagQty(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-strawberry font-bold text-berry-600">-</button><span class="w-5 text-center text-xs font-bold">${it.qty}</span><button type="button" onclick="window.updateBagQty(${idx}, 1)" class="w-7 h-7 rounded-full bg-berry-500 font-bold text-white">+</button><button type="button" onclick="window.removeBagItem(${idx})" class="ml-1 w-7 h-7 rounded-full bg-rose-100 text-rose-600 text-xs font-bold">✕</button></div></div>`;
+          }).join('');
+        }
       }
-      document.getElementById('bag-total-price').textContent = formatRp(total);
+      const totalEl = document.getElementById('bag-total-price');
+      if (totalEl) totalEl.textContent = formatRp(total);
       renderHeader();
     }
 
@@ -1384,19 +962,13 @@
         const emailLower = state.user.email.toLowerCase();
         const found = state.admins.find(a => (a.email || '').toLowerCase() === emailLower);
         state.currentAdmin = found ? { email: found.email, role: found.role } : null;
-      } else {
-        state.currentAdmin = null;
-      }
+      } else { state.currentAdmin = null; }
       renderAdminUI();
     }
 
-    // Window Global Handlers
+    // Window Handlers
     window.setCategory = (cat) => { playSfx(620); state.category = cat; renderCategories(); renderCatalog(); };
-    window.handleSearch = (val) => {
-      state.search = val || '';
-      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.search.trim());
-      renderCatalog();
-    };
+    window.handleSearch = (val) => { state.search = val || ''; document.getElementById('btn-clear-search').classList.toggle('hidden', !state.search.trim()); renderCatalog(); };
     window.clearSearch = () => { document.getElementById('search-input').value = ''; window.handleSearch(''); };
     window.resetFilters = () => { state.category = 'Semua'; window.clearSearch(); renderCategories(); };
     window.toggleSound = () => {
@@ -1407,111 +979,37 @@
     };
     window.closeAllModals = closeAllModals;
     window.closeSubModal = closeSubModal;
-
-    // Admin Auth UI
-    window.handleAdminHeaderClick = () => {
-      playSfx(680);
-      if (state.currentAdmin) {
-        window.openAdminPanel('admins');
-      } else {
-        document.getElementById('auth-error').classList.add('hidden');
-        showModalFlex('auth-modal');
-      }
-    };
-
+    window.handleAdminHeaderClick = () => { playSfx(680); if (state.currentAdmin) window.openAdminPanel('admins'); else { document.getElementById('auth-error').classList.add('hidden'); showModalFlex('auth-modal'); } };
     window.setAuthMode = (mode) => {
       state.authMode = mode;
       const loginTab = document.getElementById('auth-tab-login');
       const regTab = document.getElementById('auth-tab-register');
       const btn = document.getElementById('auth-submit-btn');
-      if (mode === 'login') {
-        loginTab.className = 'py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm';
-        regTab.className = 'py-2 rounded-full text-xs font-bold text-berry-600';
-        btn.textContent = 'Masuk sebagai Admin ✨';
-      } else {
-        regTab.className = 'py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm';
-        loginTab.className = 'py-2 rounded-full text-xs font-bold text-berry-600';
-        btn.textContent = 'Daftar & Masuk ✨';
-      }
+      if (mode === 'login') { loginTab.className = 'py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm'; regTab.className = 'py-2 rounded-full text-xs font-bold text-berry-600'; btn.textContent = 'Masuk sebagai Admin ✨'; }
+      else { regTab.className = 'py-2 rounded-full text-xs font-bold bg-berry-500 text-white shadow-sm'; loginTab.className = 'py-2 rounded-full text-xs font-bold text-berry-600'; btn.textContent = 'Daftar & Masuk ✨'; }
     };
-
     window.submitEmailAuth = async (ev) => {
       ev.preventDefault();
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-      if (!state.auth) {
-        errEl.textContent = 'Konfigurasi Firebase belum terhubung di environment ini.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      const errEl = document.getElementById('auth-error'); errEl.classList.add('hidden');
+      if (!state.auth) { errEl.textContent = 'Konfigurasi Firebase belum terhubung.'; errEl.classList.remove('hidden'); return; }
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
       const password = document.getElementById('auth-password').value;
-
       try {
-        let cred;
-        if (state.authMode === 'register') {
-          cred = await createUserWithEmailAndPassword(state.auth, email, password);
-        } else {
-          cred = await signInWithEmailAndPassword(state.auth, email, password);
-        }
+        const cred = state.authMode === 'register'
+          ? await createUserWithEmailAndPassword(state.auth, email, password)
+          : await signInWithEmailAndPassword(state.auth, email, password);
         state.user = cred.user;
-
-        if (state.admins.length === 0) {
-          await setDoc(adminDocRef(email), {
-            email,
-            role: 'owner',
-            addedAt: new Date().toISOString()
-          });
-          state.currentAdmin = { email, role: 'owner' };
-          showToast('Selamat datang! Akun ini terdaftar sebagai Owner 👑');
-        } else {
-          const found = state.admins.find(a => (a.email || '').toLowerCase() === email);
-          if (!found) {
-            await signOut(state.auth);
-            await signInAnonymously(state.auth);
-            errEl.textContent = 'Email ini tidak terdaftar sebagai Admin. Minta Owner menambahkan email Anda terlebih dahulu.';
-            errEl.classList.remove('hidden');
-            return;
-          }
-          state.currentAdmin = { email: found.email, role: found.role };
-          showToast(`Login berhasil sebagai ${found.role}!`);
+        const found = state.admins.find(a => (a.email || '').toLowerCase() === email);
+        if (!found) {
+          await signOut(state.auth); await signInAnonymously(state.auth);
+          errEl.textContent = 'Email ini tidak terdaftar sebagai Admin.'; errEl.classList.remove('hidden'); return;
         }
-
-        closeSubModal('auth-modal');
-        renderAdminUI();
-      } catch (err) {
-        if (err && err.code === 'auth/operation-not-allowed') {
-          errEl.textContent = 'Metode login Email/Password belum aktif di Firebase Console. Buka Build → Authentication → Sign-in method → aktifkan Email/Password lalu klik Save.';
-        } else if (err && err.code === 'auth/email-already-in-use') {
-          errEl.textContent = 'Email ini sudah terdaftar. Silakan pindah ke tab Masuk.';
-        } else if (err && (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password')) {
-          errEl.textContent = 'Email atau password salah. Silakan periksa kembali.';
-        } else {
-          errEl.textContent = (err && err.message) ? err.message : 'Gagal login. Periksa email & password.';
-        }
-        errEl.classList.remove('hidden');
-      }
+        state.currentAdmin = { email: found.email, role: found.role };
+        closeSubModal('auth-modal'); renderAdminUI(); showToast(`Login berhasil sebagai ${found.role}!`);
+      } catch (err) { errEl.textContent = err?.message || 'Gagal login.'; errEl.classList.remove('hidden'); }
     };
-
-    window.logoutAdmin = async () => {
-      if (!state.auth) return;
-      await signOut(state.auth);
-      await signInAnonymously(state.auth);
-      state.currentAdmin = null;
-      state.editMode = false;
-      closeAllModals();
-      renderAdminUI();
-      showToast('Anda telah keluar dari Mode Admin.');
-    };
-
-    window.toggleEditMode = () => {
-      if (!state.currentAdmin) return;
-      state.editMode = !state.editMode;
-      renderAdminUI();
-      showToast(state.editMode ? 'Mode Edit Aktif ✏️' : 'Mode Edit Dimatikan');
-    };
-
-    // Admin Panel
+    window.logoutAdmin = async () => { if (state.auth) { await signOut(state.auth); await signInAnonymously(state.auth).catch(() => {}); } state.currentAdmin = null; state.editMode = false; closeAllModals(); renderAdminUI(); showToast('Anda telah keluar dari Mode Admin.'); };
+    window.toggleEditMode = () => { if (!state.currentAdmin) return; state.editMode = !state.editMode; renderAdminUI(); showToast(state.editMode ? 'Mode Edit Aktif ✏️' : 'Mode Edit Dimatikan'); };
     window.openAdminPanel = (tab = 'admins') => {
       if (!state.currentAdmin) return;
       document.getElementById('set-name').value = state.config.name || 'Kaii Store';
@@ -1520,609 +1018,190 @@
       document.getElementById('set-dana-num').value = state.config.danaNumber || '081316289415';
       document.getElementById('set-dana-name').value = state.config.danaName || 'batara rezza';
       document.getElementById('set-qris-name').value = state.config.qrisName || 'kaii store';
-      window.switchAdminTab(tab);
-      showModalFlex('admin-panel-modal');
+      window.switchAdminTab(tab); showModalFlex('admin-panel-modal');
     };
-
     window.switchAdminTab = (tab) => {
       ['admins', 'settings', 'log'].forEach(t => {
-        const pane = document.getElementById(`ap-pane-${t}`);
+        document.getElementById(`ap-pane-${t}`)?.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`ap-tab-${t}`);
-        if (pane) pane.classList.toggle('hidden', t !== tab);
-        if (btn) {
-          btn.className = t === tab
-            ? 'whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-purple-600 text-purple-800'
-            : 'whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500';
-        }
+        if (btn) btn.className = t === tab ? 'whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-purple-600 text-purple-800' : 'whitespace-nowrap px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-500';
       });
     };
-
-    window.addAdminEmail = async (ev) => {
-      ev.preventDefault();
-      if (!state.user || !state.currentAdmin) return;
-      const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
-      const role = document.getElementById('new-admin-role').value;
-      if (!email) return;
-      try {
-        await setDoc(adminDocRef(email), {
-          email,
-          role,
-          addedAt: new Date().toISOString()
-        }, { merge: true });
-        document.getElementById('new-admin-email').value = '';
-        await touchActivityLog();
-        showToast(`${email} ditambahkan sebagai ${role}!`);
-      } catch (err) {
-        console.error('Add admin error:', err);
-        showToast('Gagal menambahkan admin.');
-      }
-    };
-
-    window.removeAdminEmail = async (email) => {
-      if (!state.user || !state.currentAdmin) return;
-      const target = state.admins.find(a => a.email.toLowerCase() === email.toLowerCase());
-      if (target && target.role === 'owner' && state.currentAdmin.email.toLowerCase() === email.toLowerCase()) {
-        showToast('Owner tidak dapat menghapus akunnya sendiri.');
-        return;
-      }
-      try {
-        await deleteDoc(adminDocRef(email));
-        await touchActivityLog();
-        showToast(`${email} dihapus dari daftar admin.`);
-      } catch (err) {
-        console.error('Remove admin error:', err);
-      }
-    };
-
-    // Product Modal
+    window.addAdminEmail = async (ev) => { ev.preventDefault(); if (!state.user || !state.currentAdmin) return; const email = document.getElementById('new-admin-email').value.trim().toLowerCase(); const role = document.getElementById('new-admin-role').value; if (!email) return; await setDoc(adminDocRef(email), { email, role, addedAt: new Date().toISOString() }, { merge: true }); document.getElementById('new-admin-email').value = ''; await touchActivityLog(); showToast(`${email} ditambahkan sebagai ${role}!`); };
+    window.removeAdminEmail = async (email) => { if (!state.user || !state.currentAdmin) return; await deleteDoc(adminDocRef(email)); await touchActivityLog(); showToast(`${email} dihapus.`); };
     window.openProductModal = (id) => {
-      playSfx(700);
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      closeAllModals();
-      state.activeProductId = id;
-      state.selectedVariantIdx = (p.variants && p.variants.length) ? 0 : null;
-      state.activeServer = (p.servers && p.servers.length) ? p.servers[0] : '';
-
-      document.getElementById('pl-emoji').textContent = p.emoji || '✨';
-      document.getElementById('pl-category').textContent = p.category;
-      document.getElementById('pl-title').textContent = p.name;
-      document.getElementById('pl-note-label').textContent = `📝 ${p.noteLabel || 'ID Game / Email / Catatan'}`;
-      document.getElementById('pl-note-input').value = '';
+      playSfx(700); const p = state.products.find(x => x.id === id); if (!p) return; closeAllModals();
+      state.activeProductId = id; state.selectedVariantIdx = (p.variants && p.variants.length) ? 0 : null; state.activeServer = (p.servers && p.servers.length) ? p.servers[0] : '';
+      document.getElementById('pl-emoji').textContent = p.emoji || '✨'; document.getElementById('pl-category').textContent = p.category; document.getElementById('pl-title').textContent = p.name;
+      document.getElementById('pl-note-label').textContent = `📝 ${p.noteLabel || 'ID Game / Email / Catatan'}`; document.getElementById('pl-note-input').value = '';
       document.getElementById('btn-add-variant').classList.toggle('hidden', !(state.currentAdmin && state.editMode));
-
-      const srvWrap = document.getElementById('pl-server-wrap');
-      const srvSelect = document.getElementById('pl-server-select');
-      if (p.servers && p.servers.length) {
-        srvWrap.classList.remove('hidden');
-        srvSelect.innerHTML = p.servers.map(s => `<option value="${s}">${s}</option>`).join('');
-        srvSelect.value = state.activeServer;
-      } else {
-        srvWrap.classList.add('hidden');
-      }
-      renderVariantsForActiveProduct();
-      showModalFlex('pricelist-modal');
+      const srvWrap = document.getElementById('pl-server-wrap'); const srvSelect = document.getElementById('pl-server-select');
+      if (p.servers && p.servers.length) { srvWrap.classList.remove('hidden'); srvSelect.innerHTML = p.servers.map(s => `<option value="${s}">${s}</option>`).join(''); srvSelect.value = state.activeServer; } else srvWrap.classList.add('hidden');
+      renderVariantsForActiveProduct(); showModalFlex('pricelist-modal');
     };
-
     window.changeServer = (val) => { state.activeServer = val; renderVariantsForActiveProduct(); };
     window.selectVariant = (idx) => { playSfx(780); state.selectedVariantIdx = idx; renderVariantsForActiveProduct(); };
-
     window.addSelectedToBag = () => {
-      const p = state.products.find(x => x.id === state.activeProductId);
-      if (!p || !p.variants || !p.variants.length) return;
-      const idx = state.selectedVariantIdx !== null ? state.selectedVariantIdx : 0;
-      const v = p.variants[idx];
-      const note = document.getElementById('pl-note-input').value.trim();
-      const key = `${p.id}|${v.label}|${state.activeServer || ''}`;
-      const existing = state.bag.find(it => it.key === key);
-      if (existing) {
-        existing.qty += 1;
-        if (note) existing.note = note;
-      } else {
-        state.bag.push({
-          key, productName: p.name, emoji: p.emoji || '✨',
-          variantLabel: v.label, server: state.activeServer,
-          price: Number(v.price) || 0, qty: 1, note
-        });
-      }
-      playSfx(860);
-      renderBag();
-      showToast(`${v.label} ditambahkan ke Order Bag! 🛍️`);
+      const p = state.products.find(x => x.id === state.activeProductId); if (!p || !p.variants?.length) return;
+      const v = p.variants[state.selectedVariantIdx ?? 0]; const note = document.getElementById('pl-note-input').value.trim();
+      const key = `${p.id}|${v.label}|${state.activeServer || ''}`; const existing = state.bag.find(it => it.key === key);
+      if (existing) { existing.qty += 1; if (note) existing.note = note; } else state.bag.push({ key, productName: p.name, emoji: p.emoji || '✨', variantLabel: v.label, server: state.activeServer, price: Number(v.price) || 0, qty: 1, note });
+      playSfx(860); renderBag(); showToast(`${v.label} ditambahkan ke Order Bag! 🛍️`);
     };
-
     window.continueToPaymentFromProduct = () => {
       const p = state.products.find(x => x.id === state.activeProductId);
-      if (p && p.variants && p.variants.length) {
-        const idx = state.selectedVariantIdx !== null ? state.selectedVariantIdx : 0;
-        const v = p.variants[idx];
-        const note = document.getElementById('pl-note-input').value.trim();
-        state.checkout = {
-          items: [{
-            productName: p.name, emoji: p.emoji || '✨',
-            variantLabel: v.label, server: state.activeServer,
-            price: Number(v.price) || 0, qty: 1
-          }],
-          note, total: Number(v.price) || 0
-        };
-      }
+      if (p && p.variants?.length) { const v = p.variants[state.selectedVariantIdx ?? 0]; state.checkout = { items: [{ productName: p.name, emoji: p.emoji || '✨', variantLabel: v.label, server: state.activeServer, price: Number(v.price) || 0, qty: 1 }], note: document.getElementById('pl-note-input').value.trim(), total: Number(v.price) || 0 }; }
       window.openPaymentHub('product');
     };
-
-    // Order Bag
     window.openBagDrawer = () => { playSfx(680); closeAllModals(); renderBag(); showModalFlex('bag-drawer'); };
-    window.updateBagQty = (idx, delta) => {
-      if (!state.bag[idx]) return;
-      state.bag[idx].qty += delta;
-      if (state.bag[idx].qty <= 0) state.bag.splice(idx, 1);
-      renderBag();
-    };
+    window.updateBagQty = (idx, delta) => { if (!state.bag[idx]) return; state.bag[idx].qty += delta; if (state.bag[idx].qty <= 0) state.bag.splice(idx, 1); renderBag(); };
     window.removeBagItem = (idx) => { state.bag.splice(idx, 1); renderBag(); };
     window.clearBag = () => { state.bag = []; renderBag(); };
     window.continueToPaymentFromBag = () => {
-      const extraNote = document.getElementById('bag-note-input').value.trim();
-      let total = 0;
-      const notes = [];
-      state.bag.forEach(it => {
-        total += it.price * it.qty;
-        if (it.note) notes.push(`${it.productName}: ${it.note}`);
-      });
+      const extraNote = document.getElementById('bag-note-input').value.trim(); let total = 0; const notes = [];
+      state.bag.forEach(it => { total += it.price * it.qty; if (it.note) notes.push(`${it.productName}: ${it.note}`); });
       if (extraNote) notes.push(extraNote);
       state.checkout = { items: JSON.parse(JSON.stringify(state.bag)), note: notes.join(' | '), total };
       window.openPaymentHub('bag');
     };
-
-    // Payment Hub
     window.openPaymentHub = (source) => {
-      playSfx(760);
-      closeAllModals();
-      if (source === 'header' && state.bag.length) {
-        const total = state.bag.reduce((s, it) => s + it.price * it.qty, 0);
-        state.checkout = { items: JSON.parse(JSON.stringify(state.bag)), note: '', total };
-      }
-      const list = document.getElementById('pay-summary-list');
-      const noteEl = document.getElementById('pay-summary-note');
-      const badgeEl = document.getElementById('pay-total-badge');
-
-      if (!state.checkout.items.length) {
-        list.innerHTML = `<p class="text-slate-500">Kamu sedang melihat info Payment Hub. Pilih produk dulu kalau mau hitung total otomatis ya 💕</p>`;
-        badgeEl.textContent = 'Rp0';
-        noteEl.classList.add('hidden');
-      } else {
-        list.innerHTML = state.checkout.items.map(it =>
-          `<div class="flex justify-between gap-2">
-            <span>${it.emoji} ${it.productName}${it.server ? ` (${it.server})` : ''} - ${it.variantLabel} x${it.qty}</span>
-            <span class="font-bold text-slate-800 shrink-0">${formatRp(it.price * it.qty)}</span>
-          </div>`
-        ).join('');
+      playSfx(760); closeAllModals();
+      if (source === 'header' && state.bag.length) { const total = state.bag.reduce((s, it) => s + it.price * it.qty, 0); state.checkout = { items: JSON.parse(JSON.stringify(state.bag)), note: '', total }; }
+      const list = document.getElementById('pay-summary-list'); const noteEl = document.getElementById('pay-summary-note'); const badgeEl = document.getElementById('pay-total-badge');
+      if (!state.checkout.items.length) { list.innerHTML = `<p class="text-slate-500">Kamu sedang melihat info Payment Hub. Pilih produk dulu kalau mau hitung total otomatis ya 💕</p>`; badgeEl.textContent = 'Rp0'; noteEl.classList.add('hidden'); }
+      else {
+        list.innerHTML = state.checkout.items.map(it => `<div class="flex justify-between gap-2"><span>${it.emoji} ${it.productName}${it.server ? ` (${it.server})` : ''} - ${it.variantLabel} x${it.qty}</span><span class="font-bold text-slate-800 shrink-0">${formatRp(it.price * it.qty)}</span></div>`).join('');
         badgeEl.textContent = formatRp(state.checkout.total);
-        if (state.checkout.note) {
-          noteEl.textContent = `📝 Catatan / ID / Email: ${state.checkout.note}`;
-          noteEl.classList.remove('hidden');
-        } else {
-          noteEl.classList.add('hidden');
-        }
+        if (state.checkout.note) { noteEl.textContent = `📝 Catatan / ID / Email: ${state.checkout.note}`; noteEl.classList.remove('hidden'); } else noteEl.classList.add('hidden');
       }
-      window.selectPaymentMethod(state.selectedPaymentMethod);
-      showModalFlex('payment-modal');
+      window.selectPaymentMethod(state.selectedPaymentMethod); showModalFlex('payment-modal');
     };
-
     window.selectPaymentMethod = (method) => {
       state.selectedPaymentMethod = method;
-      const danaCard = document.getElementById('method-card-dana');
-      const qrisCard = document.getElementById('method-card-qris');
-      const danaCheck = document.getElementById('method-check-dana');
-      const qrisCheck = document.getElementById('method-check-qris');
-
-      if (method === 'DANA') {
-        danaCard.classList.add('border-sky-400', 'ring-2', 'ring-sky-100');
-        danaCard.classList.remove('border-strawberry');
-        danaCheck.className = 'w-5 h-5 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center';
-
-        qrisCard.classList.remove('border-berry-500', 'ring-2', 'ring-strawberry');
-        qrisCard.classList.add('border-strawberry');
-        qrisCheck.className = 'w-5 h-5 rounded-full bg-transparent border-2 border-strawberry text-transparent text-[10px] font-bold flex items-center justify-center';
-      } else {
-        qrisCard.classList.add('border-berry-500', 'ring-2', 'ring-strawberry');
-        qrisCard.classList.remove('border-strawberry');
-        qrisCheck.className = 'w-5 h-5 rounded-full bg-berry-500 text-white text-[10px] font-bold flex items-center justify-center';
-
-        danaCard.classList.remove('border-sky-400', 'ring-2', 'ring-sky-100');
-        danaCard.classList.add('border-strawberry');
-        danaCheck.className = 'w-5 h-5 rounded-full bg-transparent border-2 border-strawberry text-transparent text-[10px] font-bold flex items-center justify-center';
-      }
+      const danaCard = document.getElementById('method-card-dana'); const qrisCard = document.getElementById('method-card-qris');
+      const danaCheck = document.getElementById('method-check-dana'); const qrisCheck = document.getElementById('method-check-qris');
+      if (method === 'DANA') { danaCard.classList.add('border-sky-400', 'ring-2', 'ring-sky-100'); danaCard.classList.remove('border-strawberry'); danaCheck.className = 'w-5 h-5 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center'; qrisCard.classList.remove('border-berry-500', 'ring-2', 'ring-strawberry'); qrisCard.classList.add('border-strawberry'); qrisCheck.className = 'w-5 h-5 rounded-full bg-transparent border-2 border-strawberry text-transparent text-[10px] font-bold flex items-center justify-center'; }
+      else { qrisCard.classList.add('border-berry-500', 'ring-2', 'ring-strawberry'); qrisCard.classList.remove('border-strawberry'); qrisCheck.className = 'w-5 h-5 rounded-full bg-berry-500 text-white text-[10px] font-bold flex items-center justify-center'; danaCard.classList.remove('border-sky-400', 'ring-2', 'ring-sky-100'); danaCard.classList.add('border-strawberry'); danaCheck.className = 'w-5 h-5 rounded-full bg-transparent border-2 border-strawberry text-transparent text-[10px] font-bold flex items-center justify-center'; }
     };
-
-    window.copyDanaNumber = () => {
-      playSfx(820);
-      copyText(state.config.danaNumber || '081316289415');
-      showToast('Nomor DANA berhasil disalin! 💙');
-    };
-
+    window.copyDanaNumber = () => { playSfx(820); copyText(state.config.danaNumber || '081316289415'); showToast('Nomor DANA berhasil disalin! 💙'); };
     window.confirmPaymentViaWhatsApp = () => {
       playSfx(900);
-      const lines = (state.checkout.items || []).map((it, i) =>
-        `${i + 1}. ${it.emoji} ${it.productName}${it.server ? ` [${it.server}]` : ''} - ${it.variantLabel} (${it.qty}x) = ${formatRp(it.price * it.qty)}`
-      );
-      const orderText = lines.length ? lines.join('\n') : '- (Konsultasi / Belum memilih item)';
-      const methodDetail = state.selectedPaymentMethod === 'DANA'
-        ? `DANA (${state.config.danaNumber} A/N ${state.config.danaName})`
-        : `QRIS (A/N ${state.config.qrisName})`;
-      const noteLine = state.checkout.note ? `\nID/Email/Catatan: ${state.checkout.note}` : '';
-      const msg = `Halo ${state.config.name}!\nPesanan:\n${orderText}\nMetode Pembayaran: ${methodDetail}\nTotal Bayar: ${formatRp(state.checkout.total)}${noteLine}\nberikut bukti pembayaran saya\nterimakasih`;
-
-      copyText(msg);
-      showToast('Membuka chat WhatsApp Owner... 💬');
-      const wa = (state.config.ownerWa || '6289507835007').replace(/\D/g, '');
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      const lines = (state.checkout.items || []).map((it, i) => `${i + 1}. ${it.emoji} ${it.productName}${it.server ? ` [${it.server}]` : ''} - ${it.variantLabel} (${it.qty}x) = ${formatRp(it.price * it.qty)}`);
+      const methodDetail = state.selectedPaymentMethod === 'DANA' ? `DANA (${state.config.danaNumber} A/N ${state.config.danaName})` : `QRIS (A/N ${state.config.qrisName})`;
+      const msg = `Halo ${state.config.name}!\nPesanan:\n${lines.length ? lines.join('\n') : '- (Konsultasi)'}\nMetode Pembayaran: ${methodDetail}\nTotal Bayar: ${formatRp(state.checkout.total)}${state.checkout.note ? `\nID/Email/Catatan: ${state.checkout.note}` : ''}\nberikut bukti pembayaran saya\nterimakasih`;
+      copyText(msg); showToast('Membuka chat WhatsApp Owner... 💬');
+      window.open(`https://wa.me/${(state.config.ownerWa || '6289507835007').replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     };
+    window.openOwnerCs = () => { playSfx(820); window.open(`https://wa.me/${(state.config.ownerWa || '6289507835007').replace(/\D/g, '')}?text=${encodeURIComponent(`Halo Owner ${state.config.name}, saya ingin bertanya seputar pricelist / order.`)}`, '_blank', 'noopener,noreferrer'); };
+    window.saveSettings = async (ev) => { ev.preventDefault(); if (!state.user || !state.currentAdmin) return; await setDoc(configDocRef(), { name: document.getElementById('set-name').value.trim() || 'Kaii Store', tagline: document.getElementById('set-tagline').value.trim(), ownerWa: document.getElementById('set-wa').value.trim(), danaNumber: document.getElementById('set-dana-num').value.trim(), danaName: document.getElementById('set-dana-name').value.trim(), qrisName: document.getElementById('set-qris-name').value.trim(), lastEditedBy: state.currentAdmin.email, updatedAt: new Date().toISOString() }, { merge: true }); showToast('Settings tersimpan ke Cloud! ☁️'); };
+    window.openProductForm = (id) => { const p = id ? state.products.find(x => x.id === id) : null; document.getElementById('pf-title').textContent = p ? 'Edit Produk' : 'Tambah Produk'; document.getElementById('pf-id').value = p ? p.id : ''; document.getElementById('pf-emoji').value = p ? (p.emoji || '💎') : '💎'; document.getElementById('pf-name').value = p ? p.name : ''; document.getElementById('pf-category').value = p ? p.category : 'Game Top-Up'; document.getElementById('pf-badge').value = p ? (p.badge || '') : ''; document.getElementById('pf-desc').value = p ? p.description : ''; showModalFlex('product-form-modal'); };
+    window.saveProduct = async (ev) => { ev.preventDefault(); if (!state.user || !state.currentAdmin) return; const id = document.getElementById('pf-id').value || ('prod_' + Date.now()); const ex = state.products.find(x => x.id === id); await setDoc(productDocRef(id), { id, order: ex ? (ex.order || 99) : (state.products.length + 1), emoji: document.getElementById('pf-emoji').value.trim() || '✨', name: document.getElementById('pf-name').value.trim(), category: document.getElementById('pf-category').value, badge: document.getElementById('pf-badge').value.trim(), description: document.getElementById('pf-desc').value.trim(), noteLabel: ex?.noteLabel || 'ID Game / Email / Catatan', servers: ex?.servers || [], variants: ex?.variants || [{ label: 'Paket Standar', price: 10000 }] }, { merge: true }); await touchActivityLog(); closeSubModal('product-form-modal'); showToast('Produk tersimpan! ☁️'); };
+    window.deleteProduct = async (id) => { if (!state.user || !state.currentAdmin) return; await deleteDoc(productDocRef(id)); await touchActivityLog(); showToast('Produk dihapus.'); };
+    window.openVariantForm = (idx) => { const p = state.products.find(x => x.id === state.activeProductId); if (!p) return; const v = (typeof idx === 'number' && p.variants[idx]) ? p.variants[idx] : null; document.getElementById('vf-title').textContent = v ? 'Edit Varian' : 'Tambah Varian'; document.getElementById('vf-idx').value = v ? String(idx) : ''; document.getElementById('vf-label').value = v ? v.label : ''; document.getElementById('vf-price').value = v ? String(v.price) : ''; document.getElementById('vf-tag').value = v ? (v.tag || '') : ''; showModalFlex('variant-form-modal'); };
+    window.saveVariant = async (ev) => { ev.preventDefault(); if (!state.user || !state.currentAdmin) return; const p = state.products.find(x => x.id === state.activeProductId); if (!p) return; const vars = JSON.parse(JSON.stringify(p.variants || [])); const idxStr = document.getElementById('vf-idx').value; const item = { label: document.getElementById('vf-label').value.trim(), price: parseInt(document.getElementById('vf-price').value, 10) || 0, tag: document.getElementById('vf-tag').value.trim() }; if (idxStr !== '') vars[parseInt(idxStr, 10)] = item; else vars.push(item); await setDoc(productDocRef(p.id), { variants: vars }, { merge: true }); await touchActivityLog(); closeSubModal('variant-form-modal'); showToast('Varian tersimpan! ☁️'); };
+    window.deleteVariant = async (idx) => { if (!state.user || !state.currentAdmin) return; const p = state.products.find(x => x.id === state.activeProductId); if (!p) return; const vars = JSON.parse(JSON.stringify(p.variants || [])); vars.splice(idx, 1); await setDoc(productDocRef(p.id), { variants: vars }, { merge: true }); await touchActivityLog(); state.selectedVariantIdx = vars.length ? 0 : null; showToast('Varian dihapus.'); };
 
-    window.openOwnerCs = () => {
-      playSfx(820);
-      const wa = (state.config.ownerWa || '6289507835007').replace(/\D/g, '');
-      const msg = `Halo Owner ${state.config.name}, saya ingin bertanya seputar pricelist / order.`;
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-    };
-
-    // Admin Cloud Writes
-    window.saveSettings = async (ev) => {
-      ev.preventDefault();
-      if (!state.user || !state.currentAdmin) return;
-      try {
-        await setDoc(configDocRef(), {
-          name: document.getElementById('set-name').value.trim() || 'Kaii Store',
-          tagline: document.getElementById('set-tagline').value.trim(),
-          ownerWa: document.getElementById('set-wa').value.trim() || '6289507835007',
-          danaNumber: document.getElementById('set-dana-num').value.trim() || '081316289415',
-          danaName: document.getElementById('set-dana-name').value.trim() || 'batara rezza',
-          qrisName: document.getElementById('set-qris-name').value.trim() || 'kaii store',
-          lastEditedBy: state.currentAdmin.email,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        showToast('Settings tersimpan ke Cloud! ☁️');
-      } catch (err) {
-        console.error('Save settings error:', err);
-        showToast('Gagal menyimpan settings.');
-      }
-    };
-
-    window.openProductForm = (id) => {
-      const p = id ? state.products.find(x => x.id === id) : null;
-      document.getElementById('pf-title').textContent = p ? 'Edit Produk' : 'Tambah Produk';
-      document.getElementById('pf-id').value = p ? p.id : '';
-      document.getElementById('pf-emoji').value = p ? (p.emoji || '💎') : '💎';
-      document.getElementById('pf-name').value = p ? p.name : '';
-      document.getElementById('pf-category').value = p ? p.category : 'Game Top-Up';
-      document.getElementById('pf-badge').value = p ? (p.badge || '') : '';
-      document.getElementById('pf-desc').value = p ? p.description : '';
-      showModalFlex('product-form-modal');
-    };
-
-    window.saveProduct = async (ev) => {
-      ev.preventDefault();
-      if (!state.user || !state.currentAdmin) return;
-      const id = document.getElementById('pf-id').value || ('prod_' + Date.now());
-      const existing = state.products.find(x => x.id === id);
-      const data = {
-        id,
-        order: existing ? (existing.order || 99) : (state.products.length + 1),
-        emoji: document.getElementById('pf-emoji').value.trim() || '✨',
-        name: document.getElementById('pf-name').value.trim(),
-        category: document.getElementById('pf-category').value,
-        badge: document.getElementById('pf-badge').value.trim(),
-        description: document.getElementById('pf-desc').value.trim(),
-        noteLabel: existing ? (existing.noteLabel || 'ID Game / Email / Catatan') : 'ID Game / Email / Catatan',
-        servers: existing && existing.servers ? existing.servers : [],
-        variants: existing && existing.variants ? existing.variants : [{ label: 'Paket Standar', price: 10000 }]
-      };
-      try {
-        await setDoc(productDocRef(id), data, { merge: true });
-        await touchActivityLog();
-        closeSubModal('product-form-modal');
-        showToast('Produk tersimpan ke Cloud! ☁️');
-      } catch (err) {
-        console.error('Save product error:', err);
-      }
-    };
-
-    window.deleteProduct = async (id) => {
-      if (!state.user || !state.currentAdmin) return;
-      try {
-        await deleteDoc(productDocRef(id));
-        await touchActivityLog();
-        showToast('Produk dihapus dari Cloud.');
-      } catch (err) {
-        console.error('Delete product error:', err);
-      }
-    };
-
-    window.openVariantForm = (idx) => {
-      const p = state.products.find(x => x.id === state.activeProductId);
-      if (!p) return;
-      const v = (typeof idx === 'number' && p.variants[idx]) ? p.variants[idx] : null;
-      document.getElementById('vf-title').textContent = v ? 'Edit Varian' : 'Tambah Varian';
-      document.getElementById('vf-idx').value = v ? String(idx) : '';
-      document.getElementById('vf-label').value = v ? v.label : '';
-      document.getElementById('vf-price').value = v ? String(v.price) : '';
-      document.getElementById('vf-tag').value = v ? (v.tag || '') : '';
-      showModalFlex('variant-form-modal');
-    };
-
-    window.saveVariant = async (ev) => {
-      ev.preventDefault();
-      if (!state.user || !state.currentAdmin) return;
-      const p = state.products.find(x => x.id === state.activeProductId);
-      if (!p) return;
-      const vars = JSON.parse(JSON.stringify(p.variants || []));
-      const idxStr = document.getElementById('vf-idx').value;
-      const item = {
-        label: document.getElementById('vf-label').value.trim(),
-        price: parseInt(document.getElementById('vf-price').value, 10) || 0,
-        tag: document.getElementById('vf-tag').value.trim()
-      };
-      if (idxStr !== '') vars[parseInt(idxStr, 10)] = item;
-      else vars.push(item);
-
-      try {
-        await setDoc(productDocRef(p.id), { variants: vars }, { merge: true });
-        await touchActivityLog();
-        closeSubModal('variant-form-modal');
-        showToast('Varian tersimpan ke Cloud! ☁️');
-      } catch (err) {
-        console.error('Save variant error:', err);
-      }
-    };
-
-    window.deleteVariant = async (idx) => {
-      if (!state.user || !state.currentAdmin) return;
-      const p = state.products.find(x => x.id === state.activeProductId);
-      if (!p) return;
-      const vars = JSON.parse(JSON.stringify(p.variants || []));
-      vars.splice(idx, 1);
-      try {
-        await setDoc(productDocRef(p.id), { variants: vars }, { merge: true });
-        await touchActivityLog();
-        state.selectedVariantIdx = vars.length ? 0 : null;
-        showToast('Varian dihapus dari Cloud.');
-      } catch (err) {
-        console.error('Delete variant error:', err);
-      }
-    };
-
-    // Music Search & Playback (iTunes Search API)
-    const bgmPlayer = new Audio();
-    bgmPlayer.loop = true;
-    bgmPlayer.preload = 'metadata';
-    bgmPlayer.volume = 0.65;
-
-    let musicResultsCache = [];
-
-    function updateMusicUI(titleText) {
-      const nowEl = document.getElementById('music-now-playing');
-      const btnEl = document.getElementById('btn-music-playpause');
-      if (nowEl && titleText) nowEl.textContent = titleText;
-      if (btnEl) btnEl.textContent = bgmPlayer.paused ? '▶️ Play' : '⏸️ Pause';
+    // Top-Up Calculator
+    function getTopupGames() { const games = state.products.filter(p => p.category === 'Game Top-Up' && (p.variants || []).length); return games.length ? games : state.products.filter(p => (p.variants || []).length); }
+    function getCalcSelection() {
+      const games = getTopupGames(); const game = games[parseInt(document.getElementById('calc-game-select').value, 10) || 0] || games[0]; if (!game) return null;
+      const vIdx = parseInt(document.getElementById('calc-variant-select').value, 10) || 0; const variant = (game.variants || [])[vIdx] || game.variants[0];
+      const server = (game.servers && game.servers.length) ? document.getElementById('calc-server-select').value : '';
+      const qty = Math.max(1, parseInt(document.getElementById('calc-qty').value, 10) || 1); const fee = parseInt(document.getElementById('calc-fee').value, 10) || 0;
+      const subtotal = (Number(variant.price) || 0) * qty; const total = Math.max(0, subtotal + fee); const uid = document.getElementById('calc-uid').value.trim();
+      return { game, variant, server, qty, fee, subtotal, total, uid };
     }
+    window.openTopupCalc = () => { playSfx(740); const games = getTopupGames(); document.getElementById('calc-game-select').innerHTML = games.map((g, i) => `<option value="${i}">${g.emoji || '🎮'} ${g.name}</option>`).join(''); window.onCalcGameChange(); showModalFlex('topup-calc-modal'); };
+    window.onCalcGameChange = () => {
+      const games = getTopupGames(); const game = games[parseInt(document.getElementById('calc-game-select').value, 10) || 0] || games[0]; if (!game) return;
+      const srvWrap = document.getElementById('calc-server-wrap'); const srvSel = document.getElementById('calc-server-select');
+      if (game.servers && game.servers.length) { srvWrap.classList.remove('hidden'); srvSel.innerHTML = game.servers.map(s => `<option value="${s}">${s}</option>`).join(''); } else srvWrap.classList.add('hidden');
+      document.getElementById('calc-variant-select').innerHTML = (game.variants || []).map((v, i) => `<option value="${i}">${v.label} — ${formatRp(v.price)}</option>`).join('');
+      window.recalcTopup();
+    };
+    window.recalcTopup = () => { const sel = getCalcSelection(); if (!sel) return; document.getElementById('calc-subtotal').textContent = formatRp(sel.subtotal); document.getElementById('calc-total').textContent = formatRp(sel.total); };
+    window.addCalcToBag = () => { const sel = getCalcSelection(); if (!sel) return; const label = sel.fee ? `${sel.variant.label} (fee ${formatRp(sel.fee)})` : sel.variant.label; state.bag.push({ key: `calc|${sel.game.id}|${label}|${sel.server}|${Date.now()}`, productName: sel.game.name, emoji: sel.game.emoji || '🎮', variantLabel: label, server: sel.server, price: Math.round(sel.total / sel.qty), qty: sel.qty, note: sel.uid }); renderBag(); closeSubModal('topup-calc-modal'); showToast('Hasil kalkulator masuk ke Order Bag! 🛍️'); };
+    window.payCalcNow = () => { const sel = getCalcSelection(); if (!sel) return; const label = sel.fee ? `${sel.variant.label} (fee ${formatRp(sel.fee)})` : sel.variant.label; state.checkout = { items: [{ productName: sel.game.name, emoji: sel.game.emoji || '🎮', variantLabel: label, server: sel.server, price: sel.total, qty: sel.qty }], note: sel.uid, total: sel.total }; closeSubModal('topup-calc-modal'); window.openPaymentHub('product'); };
 
+    // Music Search & Playback
+    const bgmPlayer = new Audio(); bgmPlayer.loop = true; bgmPlayer.preload = 'metadata'; bgmPlayer.volume = 0.65;
+    let musicResultsCache = [];
+    function updateMusicUI(titleText) { const nowEl = document.getElementById('music-now-playing'); const btnEl = document.getElementById('btn-music-playpause'); if (nowEl && titleText) nowEl.textContent = titleText; if (btnEl) btnEl.textContent = bgmPlayer.paused ? '▶️ Play' : '⏸️ Pause'; }
     function playTrackFromCache(idx) {
-      const item = musicResultsCache[idx];
-      if (!item || !item.previewUrl) return;
-      bgmPlayer.src = item.previewUrl;
-      const label = `${item.trackName} — ${item.artistName}`;
-      updateMusicUI(label);
-      if (state.sfxOn) {
-        bgmPlayer.play().then(() => updateMusicUI(label)).catch(() => {
-          showToast('Klik tombol Play untuk memulai lagu 🎵');
-        });
-      } else {
-        bgmPlayer.pause();
-        updateMusicUI(`${label} (SFX Off)`);
-      }
+      const item = musicResultsCache[idx]; if (!item || !item.previewUrl) return;
+      bgmPlayer.src = item.previewUrl; const label = `${item.trackName} — ${item.artistName}`; updateMusicUI(label);
+      if (state.sfxOn) bgmPlayer.play().then(() => updateMusicUI(label)).catch(() => showToast('Klik tombol Play untuk memulai lagu 🎵'));
+      else { bgmPlayer.pause(); updateMusicUI(`${label} (SFX Off)`); }
       showToast(`Dipilih: ${item.trackName}`);
     }
-
-    window.openMusicModal = () => {
-      playSfx(720);
-      showModalFlex('music-modal');
-    };
-
-    window.toggleMusicPlay = () => {
-      if (!bgmPlayer.src) {
-        showToast('Cari & pilih lagu dulu ya 🎵');
-        return;
-      }
-      if (bgmPlayer.paused) {
-        state.sfxOn = true;
-        document.getElementById('sound-icon').textContent = '🔊';
-        document.getElementById('sound-label').textContent = 'SFX On';
-        bgmPlayer.play().then(() => updateMusicUI()).catch(() => {});
-      } else {
-        bgmPlayer.pause();
-        updateMusicUI();
-      }
-    };
-
+    window.openMusicModal = () => { playSfx(720); showModalFlex('music-modal'); };
+    window.toggleMusicPlay = () => { if (!bgmPlayer.src) { showToast('Cari & pilih lagu dulu ya 🎵'); return; } if (bgmPlayer.paused) { state.sfxOn = true; document.getElementById('sound-icon').textContent = '🔊'; document.getElementById('sound-label').textContent = 'SFX On'; bgmPlayer.play().then(() => updateMusicUI()).catch(() => {}); } else { bgmPlayer.pause(); updateMusicUI(); } };
     window.searchMusic = async (ev) => {
-      if (ev) ev.preventDefault();
-      const input = document.getElementById('music-search-input');
-      const statusEl = document.getElementById('music-status');
-      const listEl = document.getElementById('music-results');
-      const query = (input ? input.value : '').trim();
-      if (!query) {
-        showToast('Ketik judul lagu atau nama artis dulu');
-        return;
-      }
-      statusEl.textContent = 'Mencari lagu...';
-      listEl.innerHTML = '';
+      if (ev) ev.preventDefault(); const query = (document.getElementById('music-search-input')?.value || '').trim(); if (!query) { showToast('Ketik judul lagu dulu'); return; }
+      const statusEl = document.getElementById('music-status'); const listEl = document.getElementById('music-results'); statusEl.textContent = 'Mencari lagu...'; listEl.innerHTML = '';
       try {
-        const res = await fetch(`https://itunes.apple.com/search?media=music&limit=10&term=${encodeURIComponent(query)}`);
-        const data = await res.json();
+        const res = await fetch(`https://itunes.apple.com/search?media=music&limit=10&term=${encodeURIComponent(query)}`); const data = await res.json();
         musicResultsCache = (data.results || []).filter(r => r.previewUrl);
-        if (!musicResultsCache.length) {
-          statusEl.textContent = 'Lagu tidak ditemukan. Coba kata kunci lain.';
-          return;
-        }
+        if (!musicResultsCache.length) { statusEl.textContent = 'Lagu tidak ditemukan.'; return; }
         statusEl.textContent = `Ditemukan ${musicResultsCache.length} lagu. Klik untuk memutar:`;
-        listEl.innerHTML = musicResultsCache.map((item, idx) => `
-          <button
-            type="button"
-            onclick="window.selectMusicTrack(${idx})"
-            class="kawaii-btn w-full text-left bg-milk/60 hover:bg-milk border-2 border-strawberry rounded-2xl p-2.5 flex items-center gap-3"
-          >
-            <img src="${item.artworkUrl60 || ''}" alt="" class="w-10 h-10 rounded-xl object-cover bg-white shrink-0" />
-            <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-slate-800 truncate">${String(item.trackName || '').replace(/</g, '&lt;')}</p>
-              <p class="text-[11px] font-semibold text-slate-500 truncate">${String(item.artistName || '').replace(/</g, '&lt;')}</p>
-            </div>
-            <span class="text-berry-500 text-xs font-bold shrink-0">▶</span>
-          </button>
-        `).join('');
-      } catch (e) {
-        statusEl.textContent = 'Gagal memuat hasil pencarian. Periksa koneksi internet.';
-      }
+        listEl.innerHTML = musicResultsCache.map((item, idx) => `<button type="button" onclick="window.selectMusicTrack(${idx})" class="kawaii-btn w-full text-left bg-milk/60 hover:bg-milk border-2 border-strawberry rounded-2xl p-2.5 flex items-center gap-3"><img src="${item.artworkUrl60 || ''}" alt="" class="w-10 h-10 rounded-xl object-cover bg-white shrink-0" /><div class="min-w-0 flex-1"><p class="text-xs font-bold text-slate-800 truncate">${String(item.trackName || '').replace(/</g, '&lt;')}</p><p class="text-[11px] font-semibold text-slate-500 truncate">${String(item.artistName || '').replace(/</g, '&lt;')}</p></div><span class="text-berry-500 text-xs font-bold shrink-0">▶</span></button>`).join('');
+      } catch { statusEl.textContent = 'Gagal memuat hasil pencarian.'; }
     };
-
     window.selectMusicTrack = (idx) => playTrackFromCache(idx);
-
-    window.playRandomTrack = () => {
-      if (!musicResultsCache.length) {
-        showToast('Cari lagu dulu untuk diacak 🎲');
-        return;
-      }
-      const nextIdx = Math.floor(Math.random() * musicResultsCache.length);
-      playTrackFromCache(nextIdx);
-    };
+    window.playRandomTrack = () => { if (!musicResultsCache.length) { showToast('Cari lagu dulu untuk diacak 🎲'); return; } playTrackFromCache(Math.floor(Math.random() * musicResultsCache.length)); };
 
     const originalToggleSound = window.toggleSound;
-    window.toggleSound = () => {
-      originalToggleSound();
-      if (!state.sfxOn) bgmPlayer.pause();
-      else if (bgmPlayer.src) bgmPlayer.play().catch(() => {});
-      updateMusicUI();
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) bgmPlayer.pause();
-      else if (state.sfxOn && bgmPlayer.src) bgmPlayer.play().catch(() => {});
-      updateMusicUI();
-    });
+    window.toggleSound = () => { originalToggleSound(); if (!state.sfxOn) bgmPlayer.pause(); else if (bgmPlayer.src) bgmPlayer.play().catch(() => {}); updateMusicUI(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) bgmPlayer.pause(); else if (state.sfxOn && bgmPlayer.src) bgmPlayer.play().catch(() => {}); updateMusicUI(); });
     window.addEventListener('pagehide', () => bgmPlayer.pause());
     window.addEventListener('beforeunload', () => bgmPlayer.pause());
 
-    // Close modals on backdrop click
-    ['pricelist-modal', 'bag-drawer', 'payment-modal', 'music-modal'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('click', ev => { if (ev.target === el) closeAllModals(); });
-    });
+    renderHeader(); renderCategories(); renderCatalog(); renderBag();
 
-    // Initial Render
-    renderHeader();
-    renderCategories();
-    renderCatalog();
-    renderBag();
-
-    // Initialize Firebase Auth & Firestore
     async function initCloud() {
       try {
-        const firebaseConfig = {
-          apiKey: "AIzaSyCryxAAgSR5LeUUcziybiI4rOcx9qT8e9s",
-          authDomain: "pricelist-kaii.firebaseapp.com",
-          projectId: "pricelist-kaii",
-          storageBucket: "pricelist-kaii.firebasestorage.app",
-          messagingSenderId: "175431521979",
-          appId: "1:175431521979:web:d80abc107633202a133b9e",
-          measurementId: "G-F0XB2TM09X"
-        };
-        const app = initializeApp(firebaseConfig);
-        state.auth = getAuth(app);
-        state.db = getFirestore(app);
+        const firebaseConfig = { apiKey: "AIzaSyCryxAAgSR5LeUUcziybiI4rOcx9qT8e9s", authDomain: "pricelist-kaii.firebaseapp.com", projectId: "pricelist-kaii", storageBucket: "pricelist-kaii.firebasestorage.app", messagingSenderId: "175431521979", appId: "1:175431521979:web:d80abc107633202a133b9e", measurementId: "G-F0XB2TM09X" };
+        const app = initializeApp(firebaseConfig); state.auth = getAuth(app); state.db = getFirestore(app);
+        let publicListenersStarted = false;
+        let adminsUnsub = null;
 
-        let snapshotsStarted = false;
-
-        function startFirestoreListeners() {
-          if (snapshotsStarted) return;
-          snapshotsStarted = true;
-
-          // 1. Store Config Snapshot
-          onSnapshot(
-            configDocRef(),
-            async (snap) => {
-              if (!snap.exists()) {
-                if (!state.seededConfig) {
-                  state.seededConfig = true;
-                  await setDoc(configDocRef(), DEFAULT_CONFIG, { merge: true });
-                }
-                return;
-              }
-              state.config = { ...DEFAULT_CONFIG, ...snap.data() };
-              renderHeader();
-            },
-            (err) => console.error('Config snapshot error:', err)
-          );
-
-          // 2. Products Snapshot (sorted in JS memory)
-          onSnapshot(
-            productsColRef(),
-            async (snap) => {
-              if (snap.empty) {
-                if (!state.seededProducts) {
-                  state.seededProducts = true;
-                  for (const p of DEFAULT_PRODUCTS) {
-                    await setDoc(productDocRef(p.id), p);
-                  }
-                }
-                return;
-              }
-              const list = [];
-              snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
-              list.sort((a, b) => (a.order || 999) - (b.order || 999));
-              state.products = list;
-              renderCatalog();
-              if (state.activeProductId) renderVariantsForActiveProduct();
-            },
-            (err) => console.error('Products snapshot error:', err)
-          );
-
-          // 3. Admins Snapshot
-          onSnapshot(
-            adminsColRef(),
-            (snap) => {
-              const list = [];
-              snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
-              state.admins = list;
-              syncCurrentAdminRole();
-            },
-            (err) => console.error('Admins snapshot error:', err)
-          );
+        function startPublicListeners() {
+          if (publicListenersStarted) return;
+          publicListenersStarted = true;
+          onSnapshot(configDocRef(), (s) => { if (s.exists()) { state.config = { ...DEFAULT_CONFIG, ...s.data() }; renderHeader(); } }, (err) => console.error('Config snapshot error:', err));
+          onSnapshot(productsColRef(), (s) => { if (!s.empty) { const list = []; s.forEach(d => list.push({ id: d.id, ...d.data() })); list.sort((a, b) => (a.order || 999) - (b.order || 999)); state.products = list; renderCatalog(); if (state.activeProductId) renderVariantsForActiveProduct(); } }, (err) => console.error('Products snapshot error:', err));
         }
 
-        let initialFallbackDone = false;
+        function stopAdminListener() {
+          if (adminsUnsub) { adminsUnsub(); adminsUnsub = null; }
+        }
 
         onAuthStateChanged(state.auth, async (u) => {
-          if (u) {
-            state.user = u;
-            syncCurrentAdminRole();
-            startFirestoreListeners();
+          if (!u) {
+            stopAdminListener();
+            await signInAnonymously(state.auth).catch(() => {});
             return;
           }
+          state.user = u;
+          state.cloudConnected = true;
+          renderHeader();
+          startPublicListeners();
 
-          if (!initialFallbackDone) {
-            initialFallbackDone = true;
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(state.auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(state.auth);
-            }
-          } else {
-            state.user = null;
-            state.currentAdmin = null;
-            renderAdminUI();
+          if (u.isAnonymous) {
+            stopAdminListener();
+            state.admins = [];
+            syncCurrentAdminRole();
+          } else if (!adminsUnsub) {
+            adminsUnsub = onSnapshot(adminsColRef(), (s) => {
+              const list = [];
+              s.forEach(d => list.push({ id: d.id, ...d.data() }));
+              state.admins = list;
+              syncCurrentAdminRole();
+            }, (err) => console.error('Admins snapshot error:', err));
           }
         });
-      } catch (err) {
-        console.error('Firebase init error:', err);
-      }
+      } catch { state.cloudConnected = false; renderHeader(); }
     }
-
     initCloud();
   </script>
 </body>
